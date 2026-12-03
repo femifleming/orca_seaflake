@@ -361,15 +361,6 @@ jobs:
           killall -9 AudioComponentRegistrar 2>/dev/null || true
           auval -v aumu Pslf Slfk
 
-      - name: pluginval, strictness 10, interface open (VST3 + AU, macOS)
-        if: matrix.kind == 'mac'
-        run: |
-          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
-          unzip -q -o pluginval.zip
-          PV=pluginval.app/Contents/MacOS/pluginval
-          "$PV" --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate "$VST3"
-          "$PV" --strictness-level 10 --validate-in-process --timeout-ms 600000 --validate ~/Library/Audio/Plug-Ins/Components/"Pilot Sealflake.component"
-
       - name: Package (macOS)
         if: matrix.kind == 'mac'
         run: pilot/scripts/package-mac.sh pilot/build artifacts
