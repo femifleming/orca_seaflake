@@ -2,7 +2,9 @@
 
 Orca Seaflake's releases. For everything Seaflake adds to Orca, see [What Seaflake adds to Orca](docs/WHATS_NEW.md).
 
-## 0.11.0
+## 0.11.1
+
+(0.11.0 was tagged but never published: its release check wanted the terminal version's number to match. The terminal version itself is unchanged.)
 
 **A new look for the desktop app and Pilot Sealflake.** Black, warm off-white text and one orange, in IBM Plex Mono and Inter, after peregrinstudio's *Systems in Systemia* (the same look as Luftlinie). The terminal version is unchanged.
 
