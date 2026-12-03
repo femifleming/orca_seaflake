@@ -42,13 +42,26 @@ function Client () {
   this.el = document.createElement('canvas')
   this.context = this.el.getContext('2d')
 
+  // The Luftlinie look: a typed title with the tempo in a pill above the grid, a measuring frame
+  // (dotted, eight handles, a tag) gliding to the selection, and footer values that flap when they change.
+  this.header = document.createElement('div')
+  this.header.id = 'header'
+  this.header.innerHTML = '<span class="title"><span data-t></span><i data-c></i><small data-s></small></span><span class="pill" data-p></span>'
+  this.typed = { text: 'Orca Seaflake', t0: 0 }
+  this.glide = null
+  this.flaps = {}
+  this.redraw = false
+
   this.install = (host) => {
+    host.appendChild(this.header)
     host.appendChild(this.el)
     this.theme.install(host)
     this.settings.install(host)
     this.theme.onLoad = () => { if (this.isStarted) { this.settings.apply() } }
 
-    this.theme.default = { background: '#000000', f_high: '#ffffff', f_med: '#777777', f_low: '#444444', f_inv: '#000000', b_high: '#eeeeee', b_med: '#72dec2', b_low: '#444444', b_inv: '#ffb545' }
+    // Black, warm ink, one orange (the Luftlinie palette). Older installs move to it once.
+    this.theme.default = { background: '#000000', f_high: '#e9e5dc', f_med: '#8e8982', f_low: '#4a4743', f_inv: '#131311', b_high: '#e9e5dc', b_med: '#f2a71d', b_low: '#1e1d1b', b_inv: '#f2a71d' }
+    if (!localStorage.getItem('look')) { localStorage.removeItem('theme'); localStorage.setItem('look', 'luftlinie') }
 
     this.acels.set('File', 'New', 'CmdOrCtrl+N', () => { this.reset() })
     this.acels.set('File', 'Open', 'CmdOrCtrl+O', () => { this.source.open('orca', this.whenOpen, true) })
@@ -150,6 +163,7 @@ function Client () {
     this.isStarted = true
     this.settings.start()
     this.el.className = 'ready'
+    this.typed.t0 = performance.now()
 
     this.toggleGuide()
   }
@@ -177,9 +191,103 @@ function Client () {
     this.clear()
     this.ports = this.findPorts()
     this.drawProgram()
+    this.drawFrame()
     this.drawInterface()
     this.drawGuide()
     this.song.draw()
+    this.drawHeader()
+    if (this.redraw) { this.redraw = false; requestAnimationFrame(() => this.update()) }
+  }
+
+  // Motion: anything still moving asks for one more frame.
+  this.again = () => { this.redraw = true }
+
+  this.drawHeader = () => {
+    const h = this.header
+    const age = (performance.now() - this.typed.t0) / 1000
+    const n = Math.min(this.typed.text.length, Math.floor(Math.max(0, age) * 26))
+    const set = (sel, v) => { const el = h.querySelector(sel); if (el.textContent !== v) { el.textContent = v } }
+    set('[data-t]', this.typed.text.slice(0, n))
+    const done = this.typed.text.length / 26
+    h.querySelector('[data-c]').style.visibility = age < done || (age < done + 2 && age % 0.5 < 0.25) ? 'visible' : 'hidden'
+    if (age < done + 2.2) { this.again() }
+    set('[data-s]', age > done ? 'livecoding grid' : '')
+    const p = h.querySelector('[data-p]')
+    set('[data-p]', `${this.clock.speed.value} bpm`)
+    const on = this.clock.isPaused ? 'pill' : 'pill on'
+    if (p.className !== on) { p.className = on }
+  }
+
+  // A value that flaps when it changes: characters settle left to right, like a departure board.
+  this.flap = (key, text) => {
+    const now = performance.now()
+    let st = this.flaps[key]
+    if (!st || st.text !== text) { st = this.flaps[key] = { text, t: st ? now : 0 } }
+    const age = (now - st.t) / 1000
+    if (age > 0.08 + 0.03 * text.length) { return text }
+    this.again()
+    const pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*+'
+    return text.split('').map((c, i) => c === ' ' || age > 0.08 + 0.03 * i ? c : pool[Math.floor(Math.random() * pool.length)]).join('')
+  }
+
+  // The measuring frame: dotted, eight square handles, an orange tag naming what is under the cursor.
+  this.drawFrame = () => {
+    const r = this.cursor.toRect()
+    const now = performance.now()
+    if (!this.glide) { this.glide = { ...r, t: now } }
+    const g = this.glide
+    const k = 1 - Math.exp(-(now - g.t) / 55)
+    g.t = now
+    for (const key of ['x', 'y', 'w', 'h']) {
+      g[key] += (r[key] - g[key]) * k
+      if (Math.abs(r[key] - g[key]) < 0.01) { g[key] = r[key] } else { this.again() }
+    }
+    const c = this.context
+    const s = this.scale
+    const ws = this.tile.ws
+    const hs = this.tile.hs
+    const pad = Math.round(2 * s)
+    const x0 = Math.round(g.x * ws) - pad + 0.5
+    const y0 = Math.round(g.y * hs) - pad + 0.5
+    const x1 = Math.round((g.x + g.w) * ws) + pad - 0.5
+    const y1 = Math.round((g.y + g.h) * hs) + pad - 0.5
+    const orange = this.theme.active.b_med
+    c.save()
+    c.strokeStyle = orange
+    c.lineWidth = Math.max(1, Math.round(s))
+    c.setLineDash([Math.max(1, Math.round(s)), Math.max(2, Math.round(2 * s))])
+    c.strokeRect(x0, y0, x1 - x0, y1 - y0)
+    c.setLineDash([])
+    const hz = Math.max(3, Math.round(3.5 * s))
+    for (const fx of [0, 0.5, 1]) {
+      for (const fy of [0, 0.5, 1]) {
+        if (fx === 0.5 && fy === 0.5) { continue }
+        if ((fx === 0.5 && g.w < 3) || (fy === 0.5 && g.h < 3)) { continue }
+        const hx = Math.round(x0 + (x1 - x0) * fx - hz / 2)
+        const hy = Math.round(y0 + (y1 - y0) * fy - hz / 2)
+        c.fillStyle = this.theme.active.background
+        c.fillRect(hx, hy, hz, hz)
+        c.strokeRect(hx + 0.5, hy + 0.5, hz - 1, hz - 1)
+      }
+    }
+    const what = this.cursor.inspect()
+    const label = what === 'multi' ? `${r.w}x${r.h}` : what === 'empty' ? '' : what.toLowerCase()
+    if (label) {
+      c.font = `${Math.round(hs * 0.56)}px plex_mono, monospace`
+      c.textAlign = 'left'
+      c.textBaseline = 'middle'
+      const tw = c.measureText(label).width + Math.round(8 * s)
+      const th = Math.round(hs * 0.82)
+      let tx = x1 + Math.round(5 * s)
+      if (tx + tw > this.el.width) { tx = x0 - Math.round(5 * s) - tw }
+      const ty = Math.round((y0 + y1) / 2 - th / 2)
+      c.fillStyle = orange
+      c.fillRect(tx, ty, tw, th)
+      c.fillStyle = this.theme.active.f_inv
+      c.fillText(label, tx + Math.round(4 * s), ty + th / 2 + 0.5)
+    }
+    c.restore()
+    this.applyFont()
   }
 
   this.whenOpen = (file, text) => {
@@ -271,13 +379,13 @@ function Client () {
 
   this.makeTheme = (type) => {
     // Operator
-    if (type === 0) { return { bg: this.theme.active.b_med, fg: this.theme.active.f_low } }
+    if (type === 0) { return { bg: this.theme.active.b_med, fg: this.theme.active.f_inv } }
     // Haste
     if (type === 1) { return { fg: this.theme.active.b_med } }
     // Input
     if (type === 2) { return { fg: this.theme.active.b_high } }
     // Output
-    if (type === 3) { return { bg: this.theme.active.b_high, fg: this.theme.active.f_low } }
+    if (type === 3) { return { bg: this.theme.active.b_high, fg: this.theme.active.f_inv } }
     // Selected
     if (type === 4) { return { bg: this.theme.active.b_inv, fg: this.theme.active.f_inv } }
     // Locked
@@ -294,6 +402,8 @@ function Client () {
     if (type === 10) { return { bg: this.settings.background(), fg: this.theme.active.f_high } }
     // Clock(yellow fg)
     if (type === 11) { return { fg: this.theme.active.b_inv } }
+    // Selected cells on the grid: a dark field inside the measuring frame
+    if (type === 12) { return { bg: this.theme.active.b_low, fg: this.theme.active.f_high } }
     // Default
     return { fg: this.theme.active.f_low }
   }
@@ -333,7 +443,7 @@ function Client () {
   }
 
   this.makeStyle = (x, y, glyph, selection) => {
-    if (this.cursor.selected(x, y)) { return 4 }
+    if (this.cursor.selected(x, y)) { return 12 }
     const isLocked = this.orca.lockAt(x, y)
     if (selection === glyph && isLocked === false && selection !== '.') { return 6 }
     if (glyph === '*' && isLocked === false) { return 2 }
@@ -349,7 +459,13 @@ function Client () {
     const fy = this.footerRow()
     // Clear the footer rows and anything of the grid below them
     this.context.clearRect(0, fy * this.tile.hs, this.el.width, this.el.height - fy * this.tile.hs)
-    this.write(`${this.cursor.inspect()}`, this.grid.w * 0, fy, this.grid.w - 1)
+    // the footer strip: a hair line and a slightly lifted field, like Luftlinie's
+    const top = fy * this.tile.hs
+    this.context.fillStyle = 'rgba(233, 229, 220, 0.035)'
+    this.context.fillRect(0, top, this.el.width, this.el.height - top)
+    this.context.fillStyle = this.theme.active.b_low
+    this.context.fillRect(0, top, this.el.width, Math.max(1, Math.round(this.scale)))
+    this.write(this.flap('inspect', `${this.cursor.inspect()}`), this.grid.w * 0, fy, this.grid.w - 1)
     this.write(`${this.cursor.x},${this.cursor.y}${this.cursor.ins ? '+' : ''}`, this.grid.w * 1, fy, this.grid.w, this.cursor.ins ? 1 : 2)
     this.write(`${this.cursor.w}:${this.cursor.h}`, this.grid.w * 2, fy, this.grid.w)
     this.write(`${this.orca.f}f${this.clock.isPaused ? '~' : ''}`, this.grid.w * 3, fy, this.grid.w)
@@ -357,12 +473,15 @@ function Client () {
     this.write(this.orca.f < 250 ? `< ${this.io.midi.toInputString()}` : '', this.grid.w * 5, fy, this.grid.w * 4)
 
     if (this.commander.isActive === true) {
-      this.write(`${this.commander.query}${this.orca.f % 2 === 0 ? '_' : ''}`, this.grid.w * 0, fy + 1, this.grid.w * 4)
+      // typed, with an orange block for a cursor
+      const q = `${this.commander.query}`.slice(0, this.grid.w * 4 - 1)
+      this.write(q, this.grid.w * 0, fy + 1, this.grid.w * 4)
+      if (performance.now() % 1000 < 600) { this.drawSprite(q.length, fy + 1, ' ', 4) }
     } else {
       this.write(this.orca.f < 25 ? `ver${this.version}` : `${Object.keys(this.source.cache).length} mods`, this.grid.w * 0, fy + 1, this.grid.w)
-      this.write(`${this.orca.w}x${this.orca.h}`, this.grid.w * 1, fy + 1, this.grid.w)
+      this.write(this.flap('size', `${this.orca.w}x${this.orca.h}`), this.grid.w * 1, fy + 1, this.grid.w)
       this.write(`${this.grid.w}/${this.grid.h}${this.tile.w !== 10 ? ' ' + (this.tile.w / 10).toFixed(1) : ''}`, this.grid.w * 2, fy + 1, this.grid.w)
-      this.write(`${this.clock}`, this.grid.w * 3, fy + 1, this.grid.w, this.clock.isPuppet ? 3 : this.io.midi.isClock ? 11 : this.clock.isPaused ? 20 : 2)
+      this.write(this.flap('clock', `${this.clock}`), this.grid.w * 3, fy + 1, this.grid.w, this.clock.isPuppet ? 3 : this.io.midi.isClock ? 11 : this.clock.isPaused ? 20 : 2)
       this.write(`${display(Object.keys(this.orca.variables).join(''), this.orca.f, this.grid.w - 1)}`, this.grid.w * 4, fy + 1, this.grid.w - 1)
       this.write(this.orca.f < 250 ? `> ${this.io.midi.toOutputString()}` : '', this.grid.w * 5, fy + 1, this.grid.w * 4)
     }

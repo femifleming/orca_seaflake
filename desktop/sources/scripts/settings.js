@@ -6,9 +6,10 @@
 // Saved in localStorage so they come back on the next launch.
 
 function Settings (client) {
-  const BUILT_IN = 'input_mono_medium'
+  const BUILT_IN = 'plex_mono'
   const FONTS = [
-    [BUILT_IN, 'Input Mono (default)'],
+    [BUILT_IN, 'IBM Plex Mono (default)'],
+    ['input_mono_medium', 'Input Mono (Orca)'],
     ['Menlo', 'Menlo'],
     ['Monaco', 'Monaco'],
     ['SF Mono', 'SF Mono'],
@@ -33,6 +34,8 @@ function Settings (client) {
 
   const defaults = { opacity: 100, font: BUILT_IN }
   this.data = { ...defaults, ...read() }
+  // The Luftlinie look (2026-12): the old default font moves to Plex once; a font picked by hand stays.
+  if (!localStorage.getItem('look') && this.data.font === 'input_mono_medium') { this.data.font = BUILT_IN; save(this.data) }
   this.isOpen = false
 
   this.style = document.createElement('style')
@@ -43,7 +46,7 @@ function Settings (client) {
     host.appendChild(this.style)
     host.appendChild(this.el)
     this.el.innerHTML = `
-      <div class="head"><span>SETTINGS</span><button data-close title="Close (Esc)">×</button></div>
+      <div class="head"><span>Settings</span><button data-close title="Close (Esc)">esc</button></div>
       <label>Background color <b data-bg-value></b><input type="color" data-bg></label>
       <label>Background opacity <b data-opacity-value></b><input type="range" min="0" max="100" step="1" data-opacity></label>
       <p class="note" data-opacity-note></p>
@@ -156,7 +159,7 @@ function Settings (client) {
     const known = FONTS.find(([id]) => id === this.data.font)
     this.q('[data-custom]').value = known ? '' : this.data.font
     this.q('[data-font-note]').textContent = this.data.font !== BUILT_IN && !installed(this.data.font)
-      ? `"${this.data.font}" isn't installed; using Input Mono instead.`
+      ? `"${this.data.font}" isn't installed; using IBM Plex Mono instead.`
       : ''
   }
 
@@ -177,7 +180,7 @@ function Settings (client) {
   // A font is installed if text drawn with it measures differently from the fallbacks.
   const probe = document.createElement('canvas').getContext('2d')
   function installed (name) {
-    if (name === BUILT_IN) { return true }
+    if (name === BUILT_IN || name === 'input_mono_medium') { return true }
     const text = 'mmmmmmmmmmlli10OWX@#'
     return ['monospace', 'serif', 'sans-serif'].some((base) => {
       probe.font = `72px ${base}`

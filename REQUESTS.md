@@ -102,3 +102,7 @@ Every request typed while this was being designed and built with Claude Code, in
 > i dont have just friends, so someone else will test it for me, just push it to the github and say that just freinds implementation is in beta. also my teletyre is on and in bootloader mode. my teletype does not need the just friends stuff, it can just have the new 4 random screensavers.
 
 > push the 4 random screensavers to github
+
+> can you make orca-seaflake also in this aesthetic?
+
+> can you make the edges of both of those apps square like cassetter
