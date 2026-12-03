@@ -116,7 +116,7 @@ On **Windows and Linux**, read `Cmd` as `Ctrl` below; the menus (File, View, The
 and inside the Teletype screen Pilot's own shortcuts are `Ctrl+Shift` (`Ctrl+Shift+T` closes it, `Ctrl+Shift+V` pastes)
 because `Ctrl` is the Teletype's ctrl key there.
 
-It's identical to Pilot: a frameless black window (445×210), Input Mono 11px, uppercase hex readouts, per-channel waveforms with activity dots, the BPM readout that blinks while recording, and the command input.
+It keeps Pilot's layout: a frameless black window (445×210), uppercase hex readouts, per-channel waveforms with activity dots, the BPM readout that blinks while recording, and the command input. Since 2026-12 it wears the same look as Orca Seaflake's desktop app: warm ink on black with one orange, IBM Plex Mono, a typed title, values that flap when they change, a channel that flashes orange when it plays and a dotted measuring frame on the value under the mouse.
 Pilot's shortcuts are kept: `Cmd+R` record (WAV to `~/Music/Pilot Sealflake`), `Esc` stop recording, `Cmd+Backspace` reset, `Cmd+=`/`Cmd+-`/`Cmd+0` zoom, `` ` `` toggle animations, `Cmd+Enter` fullscreen, `Cmd+Shift+O` open an [Ecosystem theme](https://github.com/hundredrabbits/Themes) (or drag a theme `.svg` onto the window), `Cmd+Shift+Backspace` reset theme.
 New: `Cmd+,` opens Audio/MIDI settings (standalone). Drag the window by its background.
 Invisible extras (they don't change the look): drag or scroll an effect's hex digits to change them (double-click resets), and click a channel number to audition it.

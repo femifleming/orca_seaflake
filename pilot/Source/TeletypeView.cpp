@@ -109,7 +109,7 @@ double nowMs() { return juce::Time::getMillisecondCounterHiRes(); }
 
 TeletypeView::TeletypeView (PilotAudioProcessor& p) : proc (p)
 {
-    auto reg = juce::Typeface::createSystemTypefaceFor (BinaryData::input_mono_regular_ttf, BinaryData::input_mono_regular_ttfSize);
+    auto reg = juce::Typeface::createSystemTypefaceFor (BinaryData::IBMPlexMonoRegular_ttf, BinaryData::IBMPlexMonoRegular_ttfSize);
     font = juce::Font (juce::FontOptions (reg).withPointHeight (kFontPx));
     charW = juce::GlyphArrangement::getStringWidth (font, "0");
     setWantsKeyboardFocus (true);

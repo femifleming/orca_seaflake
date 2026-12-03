@@ -222,7 +222,8 @@ function Client () {
   this.flap = (key, text) => {
     const now = performance.now()
     let st = this.flaps[key]
-    if (!st || st.text !== text) { st = this.flaps[key] = { text, t: st ? now : 0 } }
+    // a value that keeps changing settles instead of flapping again and again
+    if (!st || st.text !== text) { st = this.flaps[key] = { text, t: st && now - st.t > 1000 ? now : st ? st.t : 0 } }
     const age = (now - st.t) / 1000
     if (age > 0.08 + 0.03 * text.length) { return text }
     this.again()
@@ -481,7 +482,9 @@ function Client () {
       this.write(this.orca.f < 25 ? `ver${this.version}` : `${Object.keys(this.source.cache).length} mods`, this.grid.w * 0, fy + 1, this.grid.w)
       this.write(this.flap('size', `${this.orca.w}x${this.orca.h}`), this.grid.w * 1, fy + 1, this.grid.w)
       this.write(`${this.grid.w}/${this.grid.h}${this.tile.w !== 10 ? ' ' + (this.tile.w / 10).toFixed(1) : ''}`, this.grid.w * 2, fy + 1, this.grid.w)
-      this.write(this.flap('clock', `${this.clock}`), this.grid.w * 3, fy + 1, this.grid.w, this.clock.isPuppet ? 3 : this.io.midi.isClock ? 11 : this.clock.isPaused ? 20 : 2)
+      const ck = `${this.clock}`
+      const beat = ck.endsWith('*') ? '*' : '' // the beat mark blinks; only the tempo itself flaps
+      this.write(this.flap('clock', beat ? ck.slice(0, -1) : ck) + beat, this.grid.w * 3, fy + 1, this.grid.w, this.clock.isPuppet ? 3 : this.io.midi.isClock ? 11 : this.clock.isPaused ? 20 : 2)
       this.write(`${display(Object.keys(this.orca.variables).join(''), this.orca.f, this.grid.w - 1)}`, this.grid.w * 4, fy + 1, this.grid.w - 1)
       this.write(this.orca.f < 250 ? `> ${this.io.midi.toOutputString()}` : '', this.grid.w * 5, fy + 1, this.grid.w * 4)
     }

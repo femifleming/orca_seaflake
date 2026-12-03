@@ -95,10 +95,13 @@ bool CommandLine::keyPressed (const juce::KeyPress& k)
 PilotAudioProcessorEditor::PilotAudioProcessorEditor (PilotAudioProcessor& p)
     : AudioProcessorEditor (&p), proc (p)
 {
-    auto reg = juce::Typeface::createSystemTypefaceFor (BinaryData::input_mono_regular_ttf, BinaryData::input_mono_regular_ttfSize);
-    auto med = juce::Typeface::createSystemTypefaceFor (BinaryData::input_mono_medium_ttf, BinaryData::input_mono_medium_ttfSize);
+    auto reg = juce::Typeface::createSystemTypefaceFor (BinaryData::IBMPlexMonoRegular_ttf, BinaryData::IBMPlexMonoRegular_ttfSize);
+    auto med = juce::Typeface::createSystemTypefaceFor (BinaryData::IBMPlexMonoMedium_ttf, BinaryData::IBMPlexMonoMedium_ttfSize);
+    auto ttl = juce::Typeface::createSystemTypefaceFor (BinaryData::InterMedium_ttf, BinaryData::InterMedium_ttfSize);
     regular = juce::Font (juce::FontOptions (reg).withPointHeight (kFontPx));
     medium  = juce::Font (juce::FontOptions (med).withPointHeight (kFontPx));
+    title   = juce::Font (juce::FontOptions (ttl).withPointHeight (11.5f));
+    openedMs = nowMs();
     charW = juce::GlyphArrangement::getStringWidth (regular, "0");
 
     commandLine.setFont (regular);
@@ -235,8 +238,8 @@ void PilotAudioProcessorEditor::drawCanvas (juce::Graphics& g, float x, float y,
     constexpr float W = 52.0f, H = 26.0f;
     if (activity > 0.0f)
     {
-        g.setColour (juce::Colours::white.withAlpha (juce::jmin (1.0f, activity)));
-        g.fillEllipse (x + 0.0f, y + 1.0f, 2.0f, 2.0f);
+        g.setColour (theme.b_inv.withAlpha (juce::jmin (1.0f, activity)));
+        g.fillRect (x + 0.0f, y + 1.0f, 2.0f, 2.0f);
     }
     juce::Path p;
     const float y0 = std::floor (((values[0] + 1.0f) / 2.0f) * H);
@@ -306,10 +309,15 @@ void PilotAudioProcessorEditor::paint (juce::Graphics& g)
             osc = juce::String (s.wave1 >= 0 ? kWaveCodes[s.wave1] : "--") + (s.wave2 >= 0 ? kWaveCodes[s.wave2] : "--");
         }
         float x = x0;
-        drawSpan (g, x, y0, juce::String::charToString (str36 (ch)).toUpperCase(), medium, theme.f_low);
-        drawSpan (g, x, y0, env.toUpperCase(), regular, theme.f_high);
-        drawSpan (g, x, y0, osc.toUpperCase(), regular, theme.f_high);
         const float act = lastNoteMs[ch] > 0 ? (float) (1.0 - (now - lastNoteMs[ch]) / 500.0) : 0.0f;
+        if (act > 0.0f)   // a channel that plays flashes orange, like Luftlinie's lanes
+        {
+            g.setColour (theme.b_inv.withAlpha (juce::jmin (1.0f, act * 1.6f)));
+            g.fillRect (channelIdRect (ch).reduced (0.0f, 1.0f));
+        }
+        drawSpan (g, x, y0, juce::String::charToString (str36 (ch)).toUpperCase(), medium, act > 0.4f ? theme.f_inv : theme.f_med);
+        drawSpan (g, x, y0, flap (ch * 2, env.toUpperCase(), now), regular, theme.f_high);
+        drawSpan (g, x, y0, flap (ch * 2 + 1, osc.toUpperCase(), now), regular, theme.f_high);
         drawCanvas (g, x0 + 95.0f + 10.0f - 26.0f, y0 + 0.5f, chWave[ch], chLevel[ch], act);
     }
 
@@ -318,23 +326,114 @@ void PilotAudioProcessorEditor::paint (juce::Graphics& g)
     {
         const auto o = fxOrigin (i);
         float x = o.x;
-        drawSpan (g, x, o.y, juce::String (kFxInfo[i].code).toUpperCase(), medium, theme.f_low);
-        drawSpan (g, x, o.y, hex1 (fxW[i]) + hex1 (fxV[i]), regular, theme.f_high);
+        drawSpan (g, x, o.y, juce::String (kFxInfo[i].code).toUpperCase(), medium, theme.f_med);
+        drawSpan (g, x, o.y, flap (100 + i, hex1 (fxW[i]) + hex1 (fxV[i]), now), regular, theme.f_high);
         drawCanvas (g, o.x + 65.0f + 10.0f - 26.0f, o.y + 0.5f, fxWave[i], fxLevel[i], 0.0f);
     }
 
     // recorder (#recorder: top 11*15px, left 30px, #333; blinks b_inv -> black while recording).
     // Pilot's setSpeed() writes the BPM into this element, so it shows the tempo (120 at start).
-    juce::Colour rc (0xff333333);
-    if (proc.isRecording())
+    // Here: a pill, orange and blinking while recording.
     {
-        const float t = (float) std::fmod (now, 500.0) / 500.0f;
-        rc = theme.b_inv.interpolatedWith (juce::Colours::black, t);
+        const auto bpm = juce::String (juce::roundToInt (proc.engine.effectiveBpm()));
+        const juce::Rectangle<float> pill (kPad - 4.0f, 166.0f, juce::GlyphArrangement::getStringWidth (medium, bpm) + 8.0f, 13.0f);
+        const bool rec = proc.isRecording();
+        const float t = rec ? (float) std::fmod (now, 500.0) / 500.0f : 0.0f;
+        g.setColour (rec ? theme.b_inv.interpolatedWith (theme.b_low, t) : theme.b_low);
+        g.fillRoundedRectangle (pill, 6.5f);
+        g.setFont (medium);
+        g.setColour (rec && t < 0.5f ? theme.f_inv : theme.f_high);
+        g.drawText (bpm, pill, juce::Justification::centred, false);
     }
-    g.setFont (medium);
-    g.setColour (rc);
-    g.drawText (juce::String (juce::roundToInt (proc.engine.effectiveBpm())), juce::Rectangle<float> (30.0f, 165.0f, 40.0f, kLine), juce::Justification::centredLeft, false);
+
+    // the title, typed in, with an orange block for a cursor (in the top margin)
+    {
+        const juce::String name ("Pilot Sealflake");
+        const double age = (now - openedMs) / 1000.0;
+        const int n = juce::jlimit (0, name.length(), (int) (age * 26.0));
+        const auto shown = name.substring (0, n);
+        g.setFont (title);
+        g.setColour (theme.f_high);
+        g.drawText (shown, juce::Rectangle<float> (kPad, 7.0f, 200.0f, 15.0f), juce::Justification::centredLeft, false);
+        const double done = name.length() / 26.0;
+        if (age < done || (age < done + 2.0 && std::fmod (age, 0.5) < 0.25))
+        {
+            g.setColour (theme.b_inv);
+            g.fillRect (kPad + juce::GlyphArrangement::getStringWidth (title, shown) + 2.0f, 9.5f, 5.0f, 10.0f);
+        }
+    }
+
+    // the measuring frame: dotted orange, eight handles, a tag naming what is under the mouse
+    if (! frameTarget.isEmpty())
+    {
+        frame = frame.isEmpty() ? frameTarget
+                                : juce::Rectangle<float> (frame.getX() + (frameTarget.getX() - frame.getX()) * 0.4f,
+                                                          frame.getY() + (frameTarget.getY() - frame.getY()) * 0.4f,
+                                                          frame.getWidth() + (frameTarget.getWidth() - frame.getWidth()) * 0.4f,
+                                                          frame.getHeight() + (frameTarget.getHeight() - frame.getHeight()) * 0.4f);
+        const auto r = frame.expanded (2.0f, 1.0f);
+        juce::Path box; box.addRectangle (r);
+        juce::Path dots;
+        const float dash[] = { 1.0f, 2.0f };
+        juce::PathStrokeType (1.0f).createDashedStroke (dots, box, dash, 2);
+        g.setColour (theme.b_inv);
+        g.fillPath (dots);
+        for (float fx : { 0.0f, 0.5f, 1.0f })
+            for (float fy : { 0.0f, 1.0f })
+            {
+                if (fx == 0.5f && r.getWidth() < 20.0f) continue;
+                const juce::Rectangle<float> h (r.getX() + r.getWidth() * fx - 1.5f, r.getY() + r.getHeight() * fy - 1.5f, 3.0f, 3.0f);
+                g.setColour (theme.background); g.fillRect (h);
+                g.setColour (theme.b_inv); g.drawRect (h, 0.75f);
+            }
+        if (frameTag.isNotEmpty())
+        {
+            g.setFont (medium.withPointHeight (9.0f));
+            const float tw = juce::GlyphArrangement::getStringWidth (g.getCurrentFont(), frameTag) + 8.0f;
+            float tx = r.getRight() + 4.0f;
+            if (tx + tw > (float) getWidth() / proc.zoom - 4.0f) tx = r.getX() - 4.0f - tw;
+            const juce::Rectangle<float> tagR (tx, r.getCentreY() - 6.0f, tw, 12.0f);
+            g.setColour (theme.b_inv); g.fillRect (tagR);
+            g.setColour (theme.f_inv); g.drawText (frameTag, tagR, juce::Justification::centred, false);
+        }
+    }
 }
+
+juce::String PilotAudioProcessorEditor::flap (int key, const juce::String& text, double now)
+{
+    auto& f = flaps[key];
+    // a value that keeps changing (a busy channel) settles instead of flapping again and again
+    if (f.text != text) { if (f.text.isNotEmpty() && now - f.t > 1000.0) f.t = now; f.text = text; }
+    const double age = (now - f.t) / 1000.0;
+    if (age > 0.08 + 0.035 * text.length()) return text;
+    static const char* pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%*+";
+    juce::String out;
+    auto& rnd = juce::Random::getSystemRandom();
+    for (int i = 0; i < text.length(); ++i)
+        out += (text[i] == ' ' || age > 0.08 + 0.035 * i) ? text[i] : (juce::juce_wchar) pool[rnd.nextInt (40)];
+    return out;
+}
+
+void PilotAudioProcessorEditor::mouseMove (const juce::MouseEvent& e)
+{
+    const auto p = e.position / proc.zoom;
+    hover = p;
+    frameTarget = {};
+    frameTag = {};
+    int fx; bool isV;
+    if (paramAt (p, fx, isV) != nullptr)
+    {
+        frameTarget = fxValueChar (fx, 0).getUnion (fxValueChar (fx, 1));
+        frameTag = juce::String (kFxInfo[fx].name).toLowerCase() + " " + (isV ? kFxInfo[fx].vLabel : kFxInfo[fx].wLabel);
+    }
+    else
+        for (int ch = 0; ch < 16; ++ch)
+            if (channelIdRect (ch).contains (p)) { frameTarget = channelIdRect (ch); frameTag = "play " + juce::String::charToString (str36 (ch)).toUpperCase(); }
+    if (frameTarget.isEmpty()) frame = {};
+    setMouseCursor (frameTarget.isEmpty() ? juce::MouseCursor::NormalCursor : juce::MouseCursor::PointingHandCursor);
+}
+
+void PilotAudioProcessorEditor::mouseExit (const juce::MouseEvent&) { hover = { -1.0f, -1.0f }; frameTarget = {}; frame = {}; }
 
 //==============================================================================
 juce::RangedAudioParameter* PilotAudioProcessorEditor::paramAt (juce::Point<float> p, int& fxOut, bool& isValue) const

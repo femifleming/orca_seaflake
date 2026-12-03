@@ -173,7 +173,7 @@ Open **Settings…** from the app menu (macOS) or the File menu (Windows and Lin
 
 - **Background colour**: any colour; the rest of the theme stays the same.
 - **Background opacity**: lower it to see your desktop through the window while the grid text stays solid (macOS only).
-- **Font**: Input Mono (the default) or any monospace font installed on your computer. Only installed fonts appear in the list; type any other installed font's name into **Other installed font**.
+- **Font**: IBM Plex Mono (the default), Input Mono (Orca's font) or any monospace font installed on your computer. Only installed fonts appear in the list; type any other installed font's name into **Other installed font**.
 
 Settings are saved and come back the next time you open the app. **Reset to defaults** puts all three back.
 

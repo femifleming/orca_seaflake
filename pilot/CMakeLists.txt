@@ -57,7 +57,10 @@ juce_add_plugin(PilotSealflake
 
 juce_add_binary_data(PilotFonts SOURCES
     Resources/fonts/input_mono_regular.ttf
-    Resources/fonts/input_mono_medium.ttf)
+    Resources/fonts/input_mono_medium.ttf
+    Resources/fonts/IBMPlexMono-Regular.ttf
+    Resources/fonts/IBMPlexMono-Medium.ttf
+    Resources/fonts/Inter-Medium.ttf)
 
 # monome Teletype firmware (GPL-2.0, teletype/LICENSE) running inside Pilot: the real parser,
 # ops, scripts, patterns and screens, plus the PI.* ops (teletype/src/ops/pilot.c) and a

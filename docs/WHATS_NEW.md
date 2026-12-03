@@ -68,7 +68,7 @@ The same operators and Song Mode in a terminal, with no window. It runs in Termi
 ## Desktop app
 
 - **Song Mode** slides in from the right of the grid with `Cmd+T`. It never covers the footer at the bottom of the window.
-- **Settings** (`Cmd+Shift+P`, or **Settings…** in the app menu on macOS and the File menu on Windows and Linux): background color, background opacity (see your desktop through the window on macOS, with the grid text staying solid), and the grid font (Input Mono or any monospace font installed on your computer). Saved between launches.
+- **Settings** (`Cmd+Shift+P`, or **Settings…** in the app menu on macOS and the File menu on Windows and Linux): background color, background opacity (see your desktop through the window on macOS, with the grid text staying solid), and the grid font (IBM Plex Mono, Input Mono or any monospace font installed on your computer). Saved between launches.
 - **Song commands** in the command prompt (`Cmd+K`): `song` (show or hide), `song:play`, `song:stop`, `song:mode`, `song:save`, `song:open`.
 - **Drag a `.song` file** onto the window to open it.
 - **Runs on** macOS (Apple Silicon and Intel), Windows, Linux, and 64-bit Raspberry Pi OS.
