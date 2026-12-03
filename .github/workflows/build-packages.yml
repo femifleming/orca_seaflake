@@ -214,6 +214,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: terminal/package-lock.json
 
       - name: Install the ALSA runtime, as the README says (Linux)
         if: runner.os == 'Linux'
@@ -224,7 +226,8 @@ jobs:
         working-directory: terminal
         run: |
           set -euo pipefail
-          npm ci
+          # the registry sometimes stalls a runner (EIDLETIMEOUT); try again before failing
+          for i in 1 2 3; do npm ci --fetch-retries=4 && break; [ $i -lt 3 ] || exit 1; echo "npm ci failed, retry $i"; sleep 15; done
           npm test
 
       - name: Pack, then install globally the way users do
@@ -313,8 +316,13 @@ jobs:
           extra=()
           if [[ "${{ matrix.kind }}" == mac ]]; then extra+=(-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"); fi
           if [[ "${{ matrix.kind }}" == windows ]]; then
-            # clang-cl, with debug info so a crash in CI comes with a stack
-            extra+=(-DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
+            # Visual Studio's own clang-cl, with debug info so a crash in CI comes with a stack. The
+            # standalone LLVM in C:\Program Files\LLVM comes first on PATH but is older than VS's C++
+            # library accepts (STL1000 "expected Clang 22"), so name VS's copy explicitly.
+            cc="$(cygpath -m "$VCINSTALLDIR")Tools/Llvm/x64/bin/clang-cl.exe"
+            if [[ ! -x "$cc" ]]; then echo "VS clang-cl not found at $cc"; exit 1; fi
+            "$cc" --version
+            extra+=("-DCMAKE_C_COMPILER=$cc" "-DCMAKE_CXX_COMPILER=$cc"
                     "-DCMAKE_C_FLAGS=/DWIN32 /D_WINDOWS /Z7" "-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /EHsc /Z7"
                     -DCMAKE_EXE_LINKER_FLAGS=/DEBUG -DCMAKE_MODULE_LINKER_FLAGS=/DEBUG -DCMAKE_SHARED_LINKER_FLAGS=/DEBUG)
           fi
