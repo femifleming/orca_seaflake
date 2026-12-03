@@ -451,8 +451,10 @@ jobs:
           fetch-depth: 0
       - name: Build in dewb/monome-build (avr32-gcc), as teletype/README.md says
         run: |
+          # teletype/ has no .git of its own: write the version file the module Makefile would make from it
+          echo "const char *git_version = \"v5.0.0 $(git rev-parse --short HEAD | tr a-z A-Z)\";" > teletype/module/gitversion.c
           docker run --rm --platform linux/amd64 --entrypoint /bin/bash -v "$PWD":/repo dewb/monome-build \
-            -c 'git config --global --add safe.directory "*"; export PATH=/avr32-tools/bin:$PATH; cd /repo/teletype/module && make'
+            -c 'export PATH=/avr32-tools/bin:$PATH; cd /repo/teletype/module && make -o ../module/gitversion.c'
           mkdir -p out
           cp teletype/module/teletype.hex out/orca-seaflake-teletype.hex
           cd out && sha256sum orca-seaflake-teletype.hex | tee orca-seaflake-teletype.hex.sha256

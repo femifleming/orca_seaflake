@@ -434,6 +434,8 @@ docker run --rm --platform linux/amd64 --entrypoint /bin/bash -v "$PWD":/target 
   dewb/monome-build -c 'export PATH=/avr32-tools/bin:$PATH; cd /target/module && make'
 cp module/teletype.hex dist/orca-seaflake-teletype.hex
 (cd dist && shasum -a 256 orca-seaflake-teletype.hex > orca-seaflake-teletype.hex.sha256)
+# (in this repository teletype/ has no .git of its own: first write module/gitversion.c, e.g.
+#  echo 'const char *git_version = "v5.0.0 LOCAL";' > module/gitversion.c, and run make -o ../module/gitversion.c)
 
 # the Mac app (Swift + the C core; no SDL needed)
 cd emu && make app            # "Orca Seaflake TT.app" (arm64), with the hex and the help tables inside

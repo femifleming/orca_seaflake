@@ -151,9 +151,31 @@ static int count_logged(const char *want) {
         }                                                         \
     } while (0)
 
+// a fresh temporary folder (Windows has no /tmp and no mkdtemp)
+#ifdef _WIN32
+#include <direct.h>
+#include <process.h>
+static void temp_dir(char *out, size_t n, const char *name) {
+    static int k;
+    const char *t = getenv("TEMP");
+    snprintf(out, n, "%s\\%s-%d-%d", t ? t : ".", name, _getpid(), k++);
+    _mkdir(out);
+}
+#else
+static void temp_dir(char *out, size_t n, const char *name) {
+    const char *t = getenv("TMPDIR");
+    char base[400];
+    snprintf(base, sizeof base, "%s", t && t[0] ? t : "/tmp");
+    size_t l = strlen(base);
+    while (l > 1 && base[l - 1] == '/') base[--l] = 0;
+    snprintf(out, n, "%s/%s-XXXXXX", base, name);
+    mkdtemp(out);
+}
+#endif
+
 int main(void) {
-    char dir[] = "/tmp/sf-emu-test-XXXXXX";
-    mkdtemp(dir);
+    char dir[600];
+    temp_dir(dir, sizeof dir, "sf-emu-test");
     emu_set_log(on_log);
     emu_init(dir, now);
     CHECK("Orca plays as soon as it starts", sf.playing);
@@ -648,8 +670,8 @@ int main(void) {
 
     // the module's USB report: a stick saying EX unit 2 and ER-301 2 are there
     {
-        char stick[] = "/tmp/sf-stick-XXXXXX";
-        mkdtemp(stick);
+        char stick[600];
+        temp_dir(stick, sizeof stick, "sf-stick");
         char path[200];
         snprintf(path, sizeof path, "%s/SFSCAN.TXT", stick);
         FILE *f = fopen(path, "w");
