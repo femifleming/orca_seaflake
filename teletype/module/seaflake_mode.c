@@ -378,6 +378,7 @@ static void draw_grid(void) {
                 fg = 0;
                 bg = insert_mode ? 10 : 15;
             }
+            if ((g == '.' || g == '+') && bg == 0) fg = sf_locked (x, y) ? 2 : 1;   // grid dots at the faintest levels (operand cells one step up)
             draw_char(r, col, g, fg, bg);
         }
     }
