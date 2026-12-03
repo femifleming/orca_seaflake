@@ -110,3 +110,7 @@ Every request typed while this was being designed and built with Claude Code, in
 > and then commit and push orca seaflake, also make pilot in this aesthetic and commit and push pilot.
 
 > make sure everything still workes after the ui change, then update the images also on the github while you push
+
+> release
+
+> and commit and push for all playforms.

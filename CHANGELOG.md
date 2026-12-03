@@ -2,6 +2,15 @@
 
 Orca Seaflake's releases. For everything Seaflake adds to Orca, see [What Seaflake adds to Orca](docs/WHATS_NEW.md).
 
+## 0.11.0
+
+**A new look for the desktop app and Pilot Sealflake.** Black, warm off-white text and one orange, in IBM Plex Mono and Inter, after peregrinstudio's *Systems in Systemia* (the same look as Luftlinie). The terminal version is unchanged.
+
+- **Orca Seaflake (desktop):** operators are orange cells, outputs off-white. The title types itself in above the grid, with the tempo in a pill that turns orange while it plays. A dotted orange measuring frame with eight handles glides to the cursor or selection, with a tag naming the operator or the selection's size. The footer's operator name, grid size and tempo flap like a departure board when they change. The settings panel is restyled. IBM Plex Mono is the default grid font (Input Mono is still in the list); older installs move to the new colours once, and a font picked by hand is kept.
+- **Square window corners on macOS** (Electron 13).
+- **Pilot Sealflake 1.2.0:** the same look on Pilot's layout. The title types itself in, values flap when they change, a channel flashes orange when it plays, the effect value under the mouse gets a measuring frame naming it, and the tempo sits in a pill that blinks orange while recording. The Teletype screen uses IBM Plex Mono.
+- New pictures in the manual.
+
 ## Teletype 0.1.0 beta
 
 New: [Orca Seaflake for Teletype](teletype/README.md), Orca Seaflake as firmware for the monome Teletype, with the Orca Seaflake TT Mac app (emulator, flasher, help). It plays the Teletype's TR/CV jacks, a Disting EX, an ER-301 and, new and in beta (not yet tested on a real Just Friends), Just Friends: the `,` operator reaches every Teletype `JF.*` op with Orca operand cells, and `ctrl`+`i` shows whether it answers on I²C. Its screensaver is one of four dreams from femishonuga.com, picked at random each time: golden geometries, the maintenance train, the street that becomes a lake, the elevator into the night. History of the firmware: [teletype/CHANGELOG.md](teletype/CHANGELOG.md).
