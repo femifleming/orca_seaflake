@@ -2,15 +2,16 @@
 
 > **Beta.** This firmware runs on real Teletypes (I²C to the Disting EX and the ER-301 is confirmed on hardware, and the stippled screensaver runs clean), but the newest parts have only been tested in the emulator so far: the four dreams, and the **Just Friends** support, which is **in beta**: it is untested on a real Just Friends (testers welcome). Back up your Teletype scenes before flashing, and keep the stock firmware at hand (see [Going back](#going-back-to-the-stock-teletype-firmware)). Reports are welcome in the [issues](https://github.com/femifleming/orca_seaflake/issues).
 
-Firmware that turns the [monome Teletype](https://monome.org/docs/teletype/) into [Orca Seaflake](../README.md): the Orca grid, song mode and patches, running on the module itself. Notes, triggers and CV go out of the Teletype's jacks, through a **Disting EX** (MIDI and its functions), to an **ER-301**, and to **Just Friends**. One Mac app, **Orca Seaflake TT**, is the emulator, the flasher and the help.
+Firmware that turns the [monome Teletype](https://monome.org/docs/teletype/) into [Orca Seaflake](../README.md): the Orca grid, song mode and patches, running on the module itself. Notes, triggers and CV go out of the Teletype's jacks, through a **Disting EX** (MIDI and its functions), to an **ER-301**, and to **Just Friends**. One app, **Orca Seaflake TT**, is the emulator, the flasher and the help: on macOS, Windows and Linux.
 
 - **Manual:** [`docs/manual/Orca Seaflake TT Manual.pdf`](docs/manual/): every operator, key and screen, the flashing chapter, and how to go back to the stock firmware
 - **Firmware:** [`dist/orca-seaflake-teletype.hex`](dist/) with its SHA-256 next to it
-- **App:** Orca Seaflake TT for macOS (Apple Silicon): emulator, flasher (`cmd`+`F`) and help (`cmd`+`/`)
+- **App:** Orca Seaflake TT for macOS: emulator, flasher (`cmd`+`F`) and help (`cmd`+`/`); for Windows and Linux the same emulator in a plain window (`F12 H` is the help, see [Windows and Linux](#on-windows-and-linux))
+- **Request log:** [`REQUESTS.md`](REQUESTS.md)
 
 ## Install
 
-You need a Mac with Apple Silicon for the app. The firmware itself can be flashed from any computer with `dfu-programmer` (see [From Terminal](#step-2-flash)).
+The release below has the Mac app for Apple Silicon. Windows, Linux and universal (Apple Silicon + Intel) Mac builds of the emulator are made by every push to `main`: open the latest run of **Build and test** under [Actions](https://github.com/femifleming/orca_seaflake/actions/workflows/build-packages.yml) and download `Orca-Seaflake-TT-Windows`, `-Linux-x64`, `-Linux-arm64` or `-macOS-universal` (they will be in the next release). The firmware itself can be flashed from any computer with `dfu-programmer` (see [From Terminal](#step-2-flash)).
 
 ### 1. Download
 
@@ -89,6 +90,17 @@ D1.4TCEGb
 | Import / Export | `cmd`+`I` / `cmd`+`E` | `SFSCAN.TXT` + `SFPATCH.TXT` from / to a USB stick: the module's scan, patches and songs |
 
 Patches and songs live in `~/Library/Application Support/Orca Seaflake Teletype/`.
+
+### On Windows and Linux
+
+The same emulator core in an SDL2 window (`emu/main.c`, `emu/midi_port.c`): the OLED, TR/CV, ER-301 ports, the I²C log, import/export and the flasher (dfu-programmer). The emulator's own keys are `F12` then a letter (the firmware never uses F11/F12): `F12 H` help (keys, operators, flashing), `F12 M` MIDI port, `F12 I` / `F12 E` import / export, `F12 U` flash, `F12 D` dream, `F11` the front-panel button. The Mac's Flash window with the ports table is Mac-only; here the firmware is flashed as built.
+
+| | MIDI out | Patches and songs |
+|---|---|---|
+| Windows | Windows has no virtual MIDI ports: the emulator opens an existing output, by default the first that is not the Microsoft GS Wavetable Synth. `F12 M` steps through the outputs (remembered); `--midi-port NAME` picks one. For a DAW, install [loopMIDI](https://www.tobias-erichsen.de/software/loopmidi.html) and choose its port. | `%APPDATA%\Orca Seaflake Teletype` |
+| Linux | an ALSA sequencer port **Orca Seaflake TT**: connect it with `F12 M` (steps through the synths, remembered), `aconnect`, qjackctl or the synth's MIDI input | `~/.local/share/Orca Seaflake Teletype` |
+
+Run: Windows `orca-seaflake-tt.exe` (one self-contained file); Linux `./orca-seaflake-tt` (needs `libsdl2-2.0-0` and `libasound2`). Flashing needs dfu-programmer: Linux `sudo apt install dfu-programmer` (plus USB permission for 03eb:2ff6); Windows `dfu-programmer.exe` next to the emulator and the WinUSB / libusb driver for the bootloader from Zadig. `README.txt` in the package has the details.
 
 ## Flashing
 
@@ -423,8 +435,13 @@ docker run --rm --platform linux/amd64 --entrypoint /bin/bash -v "$PWD":/target 
 cp module/teletype.hex dist/orca-seaflake-teletype.hex
 (cd dist && shasum -a 256 orca-seaflake-teletype.hex > orca-seaflake-teletype.hex.sha256)
 
-# the app (Swift + the C core; no SDL needed)
-cd emu && make install        # builds "Orca Seaflake TT.app", with the hex and the help tables inside, into /Applications
+# the Mac app (Swift + the C core; no SDL needed)
+cd emu && make app            # "Orca Seaflake TT.app" (arm64), with the hex and the help tables inside
+cd emu && make app-universal  # the same for Apple Silicon + Intel;  make install copies the app to /Applications
+
+# the Windows / Linux emulator (SDL2). Linux: apt install ragel libsdl2-dev libasound2-dev pkg-config;
+# Windows: MSYS2 MINGW64 with make mingw-w64-x86_64-{gcc,pkgconf,SDL2,ragel}
+cd emu && make sdl            # orca-seaflake-tt(.exe);  make sdl-dist puts it in emu/dist-sdl/ with the hex, help tables, manual
 
 # manual, dist/README.md and the generated parts of this README
 python3 docs/manual/make.py   # needs Google Chrome for the PDF
@@ -456,4 +473,4 @@ Flash use: about 254 KB of the 512 KB chip; the program area below the ports blo
 | `module/dream.c`, `module/dreams/` | the screensaver (includes one dream from `module/dreams/`); `tools/dream_render.c` renders a dream to video and measures its load on the OLED |
 | `README-teletype.md` | monome's original Teletype README |
 
-Based on monome/teletype (commit e390bac), GPL-2.0.
+Based on monome/teletype (commit e390bac) and monome/libavr32 (b37dc3f plus the Orca Seaflake TWI and OLED commits), GPL-2.0 (see `LICENSE`). Teletype is by monome and its contributors.

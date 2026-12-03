@@ -15,6 +15,15 @@
 #include <stdlib.h>
 #include <strings.h>
 #include <sys/stat.h>
+#ifdef _WIN32
+#include <direct.h>
+#define mkdir(d, mode) _mkdir(d)
+// two kernel32 calls, declared here so windows.h stays out of the firmware's namespace
+__declspec(dllimport) unsigned long __stdcall GetLogicalDrives(void);
+__declspec(dllimport) unsigned int __stdcall GetDriveTypeA(const char *root);
+#define DRIVE_REMOVABLE 2
+#define DRIVE_FIXED 3
+#endif
 
 #include "edit_mode.h"
 #include "flash.h"
@@ -1033,19 +1042,49 @@ bool emu_export_dir(const char *d, char *summary, int max) {
     return true;
 }
 
-// look through every mounted volume (USB sticks show up in /Volumes)
-int emu_import_usb(char *summary, int max) {
-    DIR *v = opendir("/Volumes");
+// look through every mounted volume: /Volumes on macOS, /media/$USER,
+// /run/media/$USER and /media on Linux, the drive letters D: to Z: on Windows
+static int import_volumes(const char *root, char *summary, int max) {
+    DIR *v = opendir(root);
     if (!v) return 0;
     struct dirent *e;
     int r = 0;
     while (!r && (e = readdir(v))) {
         if (e->d_name[0] == '.') continue;
         char path[1100];
-        snprintf(path, sizeof path, "/Volumes/%s", e->d_name);
+        snprintf(path, sizeof path, "%s/%s", root, e->d_name);
         r = emu_import_dir(path, summary, max);
     }
     closedir(v);
+    return r;
+}
+
+int emu_import_usb(char *summary, int max) {
+    int r = 0;
+#if defined(_WIN32)
+    unsigned long drives = GetLogicalDrives();
+    for (int d = 3; !r && d < 26; d++) {  // D: and up (A:, B: floppies, C: the system)
+        if (!(drives & (1u << d))) continue;
+        char root[4] = { (char)('A' + d), ':', '\\', 0 };
+        unsigned int t = GetDriveTypeA(root);
+        if (t != DRIVE_REMOVABLE && t != DRIVE_FIXED) continue;
+        char path[4] = { (char)('A' + d), ':', 0, 0 };
+        r = emu_import_dir(path, summary, max);
+    }
+#elif defined(__APPLE__)
+    r = import_volumes("/Volumes", summary, max);
+#else
+    const char *user = getenv("USER");
+    char p[600];
+    if (user) {
+        snprintf(p, sizeof p, "/media/%s", user);
+        r = import_volumes(p, summary, max);
+        snprintf(p, sizeof p, "/run/media/%s", user);
+        if (!r) r = import_volumes(p, summary, max);
+    }
+    if (!r) r = import_volumes("/media", summary, max);
+    if (!r) r = import_volumes("/mnt", summary, max);
+#endif
     if (!r && summary) snprintf(summary, max, "NO SFSCAN.TXT / SFPATCH.TXT ON ANY USB STICK");
     return r;
 }

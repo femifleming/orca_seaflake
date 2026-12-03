@@ -71,3 +71,8 @@ __pycache__/
 # the firmware ships in dist/
 !/dist/*.hex
 backups/
+# the SDL emulator (Windows / Linux) build
+/emu/orca-seaflake-tt
+/emu/orca-seaflake-tt.exe
+/emu/dist-sdl/
+/emu/shotdir/

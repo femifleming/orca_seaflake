@@ -441,6 +441,128 @@ jobs:
           test -x ~/.local/bin/pilot-sealflake
           test -d ~/.vst3/"Pilot Sealflake.vst3"
 
+  teletype-firmware:
+    name: teletype firmware (avr32)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build in dewb/monome-build (avr32-gcc), as teletype/README.md says
+        run: |
+          docker run --rm --platform linux/amd64 --entrypoint /bin/bash -v "$PWD":/repo dewb/monome-build \
+            -c 'git config --global --add safe.directory "*"; export PATH=/avr32-tools/bin:$PATH; cd /repo/teletype/module && make'
+          mkdir -p out
+          cp teletype/module/teletype.hex out/orca-seaflake-teletype.hex
+          cd out && sha256sum orca-seaflake-teletype.hex | tee orca-seaflake-teletype.hex.sha256
+          echo "teletype/dist (the firmware the apps ship):"; cat ../teletype/dist/orca-seaflake-teletype.hex.sha256
+      - name: Upload the firmware
+        # not on release tags: the release job collects every artifact, teletype builds stay out of Orca releases for now
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orca-Seaflake-TT-firmware-${{ github.run_number }}
+          path: out/
+
+  teletype-tests:
+    name: teletype tests (emulator + Teletype suite)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install ragel
+        run: sudo apt-get update && sudo apt-get install -y ragel
+      - name: Emulator tests
+        working-directory: teletype/emu
+        run: make test
+      - name: Teletype tests
+        working-directory: teletype/tests
+        run: make test
+
+  teletype-emulator:
+    name: teletype emulator ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macOS-universal, runner: macos-15, kind: mac }
+          - { name: Windows, runner: windows-latest, kind: windows }
+          - { name: Linux-x64, runner: ubuntu-22.04, kind: linux }
+          - { name: Linux-arm64, runner: ubuntu-22.04-arm, kind: linux }
+    defaults:
+      run:
+        shell: ${{ matrix.kind == 'windows' && 'msys2 {0}' || 'bash' }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: MSYS2 MinGW-w64 (Windows)
+        if: matrix.kind == 'windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            make
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-ragel
+
+      - name: Build tools (Linux)
+        if: matrix.kind == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y ragel libsdl2-dev libasound2-dev pkg-config
+
+      - name: Build tools (macOS)
+        if: matrix.kind == 'mac'
+        run: brew install ragel
+
+      - name: Build the Mac app (Apple Silicon + Intel)
+        if: matrix.kind == 'mac'
+        working-directory: teletype/emu
+        run: |
+          make app-universal
+          lipo -archs "Orca Seaflake TT.app/Contents/MacOS/Orca Seaflake TT" | grep -q "x86_64 arm64"
+          make test
+          mkdir -p ../../teletype-out
+          ditto -c -k --keepParent "Orca Seaflake TT.app" "../../teletype-out/Orca-Seaflake-TT-macOS-universal.zip"
+
+      - name: Build and test the SDL emulator (Windows, Linux)
+        if: matrix.kind != 'mac'
+        working-directory: teletype/emu
+        run: |
+          make sdl
+          make test
+          ./orca-seaflake-tt --shot ../../teletype-window.bmp ../tests/seaflake/patches/all_ops.orca 2000 "" shotdir
+          test -s ../../teletype-window.bmp
+          make sdl-dist
+
+      - name: Package (Linux)
+        if: matrix.kind == 'linux'
+        run: |
+          mkdir -p teletype-out
+          tar -C teletype/emu/dist-sdl -czf "teletype-out/Orca-Seaflake-TT-${{ matrix.name }}.tar.gz" "Orca Seaflake TT"
+
+      - name: Package (Windows)
+        if: matrix.kind == 'windows'
+        run: |
+          mkdir -p teletype-out
+          echo "DLLs from outside Windows:"
+          ldd "teletype/emu/dist-sdl/Orca Seaflake TT/orca-seaflake-tt.exe" | grep -vi "/c/windows" || echo "none besides Windows system DLLs"
+          cd teletype/emu/dist-sdl && powershell -NoProfile -Command "Compress-Archive -Path 'Orca Seaflake TT' -DestinationPath ../../../teletype-out/Orca-Seaflake-TT-Windows.zip"
+
+      - name: Upload packages
+        # not on release tags: the release job collects every artifact, teletype builds stay out of Orca releases for now
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orca-Seaflake-TT-${{ matrix.name }}-${{ github.run_number }}
+          path: |
+            teletype-out/
+            teletype-window.bmp
+
   release:
     name: Publish release
     if: startsWith(github.ref, 'refs/tags/v')

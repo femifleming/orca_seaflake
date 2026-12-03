@@ -446,3 +446,7 @@ Every request typed while Orca Seaflake for Teletype was designed and built with
 > yes add it
 
 > push latest teletype firmware to gitbub and cleanup.
+
+## 2026-12-03
+
+> public repo with Windows and Linux builds
