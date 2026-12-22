@@ -2,7 +2,7 @@
 
 /* global createWindow */
 
-const { app, BrowserWindow, Menu, MenuItem, ipcMain, dialog } = require('electron')
+const { app, BrowserWindow, Menu, MenuItem, ipcMain, dialog, globalShortcut } = require('electron')
 const fs = require('fs')
 const path = require('path')
 
@@ -53,6 +53,11 @@ ipcMain.handle('song:open-file', async (event, currentPath) => {
   return { canceled: false, filePath, content: fs.readFileSync(filePath, 'utf8') }
 })
 
+// Quit handler for renderer process
+ipcMain.handle('app:quit', async () => {
+  app.quit()
+})
+
 // One-time move of songs from the old in-app banks into files. Never overwrites.
 ipcMain.handle('song:save-banks', async (event, banks) => {
   const dir = songsDir()
@@ -84,14 +89,26 @@ app.on('ready', () => {
     autoHideMenuBar: process.platform === 'darwin',
     // square corners on macOS, like the other apps in this look (Cassetter, Luftlinie)
     roundedCorners: false,
-    webPreferences: { zoomFactor: 1.0, nodeIntegration: true, contextIsolation: false, backgroundThrottling: false }
+    webPreferences: { zoomFactor: 1.0, nodeIntegration: true, contextIsolation: false, backgroundThrottling: false, enableRemoteModule: true }
   })
 
   app.win.loadFile(path.join(__dirname, 'sources', 'index.html'))
   addSettingsMenuItem()
   // app.inspect()
 
+  // Register Cmd+Q global shortcut to quit the app
+  const quitShortcut = process.platform === 'darwin' ? 'Command+Q' : 'Control+Q'
+  const registered = globalShortcut.register(quitShortcut, () => {
+    app.exit(0)
+  })
+  if (!registered) {
+    console.warn('Failed to register global shortcut:', quitShortcut)
+  } else {
+    console.log('Registered global shortcut:', quitShortcut)
+  }
+
   app.win.on('closed', () => {
+    globalShortcut.unregister(quitShortcut)
     app.quit()
   })
 
@@ -151,10 +168,31 @@ app.toggleVisible = function () {
   }
 }
 
+// Quit handler - can be called from renderer or menu
+app.quitApp = function () {
+  app.quit()
+}
+
 app.injectMenu = function (menu) {
   try {
-    Menu.setApplicationMenu(Menu.buildFromTemplate(menu))
+    const appMenu = Menu.buildFromTemplate(menu)
+    // Ensure Quit menu item works properly on macOS
+    if (process.platform === 'darwin' && appMenu.items.length > 0) {
+      const appMenuItem = appMenu.items[0]
+      if (appMenuItem.submenu) {
+        // Add Quit at the end of the app menu with explicit click handler
+        const hasQuit = appMenuItem.submenu.items.some(item => item.role === 'quit' || item.label === 'Quit')
+        if (!hasQuit) {
+          appMenuItem.submenu.append(new MenuItem({ 
+            label: 'Quit', 
+            accelerator: 'CmdOrCtrl+Q',
+            click: () => { app.exit(0) }
+          }))
+        }
+      }
+    }
+    Menu.setApplicationMenu(appMenu)
   } catch (err) {
-    console.warn('Cannot inject menu.')
+    console.warn('Cannot inject menu:', err)
   }
 }
