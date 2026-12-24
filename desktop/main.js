@@ -3,6 +3,17 @@
 /* global createWindow */
 
 const { app, BrowserWindow, Menu, MenuItem, ipcMain, dialog, globalShortcut } = require('electron')
+
+// Quit handler - destroys the window then quits so the transparent macOS window
+// doesn't block the normal app.quit() flow.
+function quitApp () {
+  if (app.win) {
+    app.win.destroy()
+    app.win = null
+  }
+  app.quit()
+}
+app.quitApp = quitApp
 const fs = require('fs')
 const path = require('path')
 
@@ -164,18 +175,6 @@ app.toggleVisible = function () {
     if (isShown && !app.win.isFullScreen()) { app.win.hide() } else { app.win.show() }
   }
 }
-
-// Quit handler - destroys the window then quits so the transparent macOS window
-// doesn't block the normal app.quit() flow.
-function quitApp () {
-  if (app.win) {
-    app.win.destroy()
-    app.win = null
-  }
-  app.quit()
-}
-
-app.quitApp = quitApp
 
 app.injectMenu = function (menu) {
   try {
