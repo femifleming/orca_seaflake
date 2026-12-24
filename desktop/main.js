@@ -55,7 +55,7 @@ ipcMain.handle('song:open-file', async (event, currentPath) => {
 
 // Quit handler for renderer process
 ipcMain.handle('app:quit', async () => {
-  app.quit()
+  quitApp()
 })
 
 // One-time move of songs from the old in-app banks into files. Never overwrites.
@@ -99,17 +99,14 @@ app.on('ready', () => {
   // Register Cmd+Q global shortcut to quit the app
   const quitShortcut = process.platform === 'darwin' ? 'Command+Q' : 'Control+Q'
   const registered = globalShortcut.register(quitShortcut, () => {
-    app.exit(0)
+    quitApp()
   })
   if (!registered) {
     console.warn('Failed to register global shortcut:', quitShortcut)
-  } else {
-    console.log('Registered global shortcut:', quitShortcut)
   }
 
   app.win.on('closed', () => {
     globalShortcut.unregister(quitShortcut)
-    app.quit()
   })
 
   app.win.on('hide', function () {
@@ -168,10 +165,17 @@ app.toggleVisible = function () {
   }
 }
 
-// Quit handler - can be called from renderer or menu
-app.quitApp = function () {
+// Quit handler - destroys the window then quits so the transparent macOS window
+// doesn't block the normal app.quit() flow.
+function quitApp () {
+  if (app.win) {
+    app.win.destroy()
+    app.win = null
+  }
   app.quit()
 }
+
+app.quitApp = quitApp
 
 app.injectMenu = function (menu) {
   try {
@@ -186,7 +190,7 @@ app.injectMenu = function (menu) {
           appMenuItem.submenu.append(new MenuItem({ 
             label: 'Quit', 
             accelerator: 'CmdOrCtrl+Q',
-            click: () => { app.exit(0) }
+            click: () => { quitApp() }
           }))
         }
       }
