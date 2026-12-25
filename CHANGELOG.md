@@ -2,6 +2,15 @@
 
 Orca Seaflake's releases. For everything Seaflake adds to Orca, see [What Seaflake adds to Orca](docs/WHATS_NEW.md).
 
+## 0.11.2
+
+Desktop app only; the terminal version is unchanged.
+
+- **Quitting works again on macOS.** Cmd+Q, the menu's Quit and the Dock's Quit could leave the app running: the square-cornered window that came with 0.11.1 ignored being closed, and the app waited for it.
+- **Cmd+Q only quits the app you're in.** Orca Seaflake used to take the shortcut from every other app while it was open.
+- The release checks now quit the Mac app as well as launching it.
+- The first-launch steps for macOS are up to date: Control-click → Open no longer works on macOS 15 and later.
+
 ## 0.11.1
 
 (0.11.0 was tagged but never published: its release check wanted the terminal version's number to match. The terminal version itself is unchanged.)

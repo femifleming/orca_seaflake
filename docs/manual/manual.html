@@ -51,7 +51,7 @@ brew install --cask femifleming/tap/orca-seaflake</pre>
 <p><b>Not sure which one you need?</b></p>
 <ul><li><b>Mac:</b> Apple menu → <b>About This Mac</b>. "Chip: Apple M…" means Apple Silicon; "Processor: Intel" means Intel.</li><li><b>Raspberry Pi:</b> run <code>uname -m</code> in a terminal. <code>aarch64</code> means 64-bit; <code>armv7l</code> or <code>armv6l</code> means 32-bit. The desktop app needs 64-bit (Pi 3, 4 or 5), so on 32-bit Raspberry Pi OS use the terminal version.</li></ul>
 <p><b>First launch:</b> the app isn't signed with a paid Apple or Microsoft certificate, so your computer may warn you once.</p>
-<ul><li><b>macOS</b> says it "cannot verify the developer": open <b>System Settings → Privacy &amp; Security</b>, scroll down and click <b>Open Anyway</b>. Or Control-click the app, choose <b>Open</b>, then <b>Open</b> again. The Homebrew cask clears the quarantine for you.</li><li><b>Windows</b> shows "Windows protected your PC": click <b>More info → Run anyway</b>.</li></ul>
+<ul><li><b>macOS</b> blocks the downloaded installer: open it once and close the warning, then open <b>System Settings → Privacy &amp; Security</b>, scroll down, click <b>Open Anyway</b> and confirm. This is needed once. Installing with Homebrew skips it.</li><li><b>Windows</b> shows "Windows protected your PC": click <b>More info → Run anyway</b>.</li></ul>
 <h2>the terminal version</h2>
 <p>The terminal version runs the same operators and Song Mode without a window. On a Mac with Homebrew, one command installs it, Node.js included:</p>
 <pre class="sh">brew install femifleming/tap/orca-seaflake-terminal</pre>

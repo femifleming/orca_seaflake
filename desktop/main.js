@@ -1,19 +1,7 @@
 'use strict'
 
-/* global createWindow */
+const { app, BrowserWindow, Menu, MenuItem, ipcMain, dialog } = require('electron')
 
-const { app, BrowserWindow, Menu, MenuItem, ipcMain, dialog, globalShortcut } = require('electron')
-
-// Quit handler - destroys the window then quits so the transparent macOS window
-// doesn't block the normal app.quit() flow.
-function quitApp () {
-  if (app.win) {
-    app.win.destroy()
-    app.win = null
-  }
-  app.quit()
-}
-app.quitApp = quitApp
 const fs = require('fs')
 const path = require('path')
 
@@ -27,6 +15,13 @@ if (process.platform === 'linux') {
 }
 
 app.win = null
+
+// Every way of quitting (Cmd+Q, the menu, the Dock, logging out) comes through here.
+// On macOS a window with roundedCorners: false ignores the normal close, and app.quit()
+// would wait for it forever, so the window is destroyed instead.
+app.on('before-quit', () => {
+  if (app.win) { app.win.destroy() }
+})
 
 // Song Mode saves and opens .song files. Both the desktop app and the terminal
 // version keep them in ~/Documents/Orca Seaflake/songs by default.
@@ -62,11 +57,6 @@ ipcMain.handle('song:open-file', async (event, currentPath) => {
   if (result.canceled || !result.filePaths.length) return { canceled: true }
   const filePath = result.filePaths[0]
   return { canceled: false, filePath, content: fs.readFileSync(filePath, 'utf8') }
-})
-
-// Quit handler for renderer process
-ipcMain.handle('app:quit', async () => {
-  quitApp()
 })
 
 // One-time move of songs from the old in-app banks into files. Never overwrites.
@@ -107,18 +97,7 @@ app.on('ready', () => {
   addSettingsMenuItem()
   // app.inspect()
 
-  // Register Cmd+Q global shortcut to quit the app
-  const quitShortcut = process.platform === 'darwin' ? 'Command+Q' : 'Control+Q'
-  const registered = globalShortcut.register(quitShortcut, () => {
-    quitApp()
-  })
-  if (!registered) {
-    console.warn('Failed to register global shortcut:', quitShortcut)
-  }
-
-  app.win.on('closed', () => {
-    globalShortcut.unregister(quitShortcut)
-  })
+  app.win.on('closed', () => { app.win = null })
 
   app.win.on('hide', function () {
     isShown = false
@@ -133,11 +112,7 @@ app.on('ready', () => {
   })
 
   app.on('activate', () => {
-    if (app.win === null) {
-      createWindow()
-    } else {
-      app.win.show()
-    }
+    if (app.win) { app.win.show() }
   })
 })
 
@@ -178,23 +153,7 @@ app.toggleVisible = function () {
 
 app.injectMenu = function (menu) {
   try {
-    const appMenu = Menu.buildFromTemplate(menu)
-    // Ensure Quit menu item works properly on macOS
-    if (process.platform === 'darwin' && appMenu.items.length > 0) {
-      const appMenuItem = appMenu.items[0]
-      if (appMenuItem.submenu) {
-        // Add Quit at the end of the app menu with explicit click handler
-        const hasQuit = appMenuItem.submenu.items.some(item => item.role === 'quit' || item.label === 'Quit')
-        if (!hasQuit) {
-          appMenuItem.submenu.append(new MenuItem({ 
-            label: 'Quit', 
-            accelerator: 'CmdOrCtrl+Q',
-            click: () => { quitApp() }
-          }))
-        }
-      }
-    }
-    Menu.setApplicationMenu(appMenu)
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menu))
   } catch (err) {
     console.warn('Cannot inject menu:', err)
   }

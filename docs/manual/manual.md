@@ -49,7 +49,7 @@ brew install --cask femifleming/tap/orca-seaflake
 
 **First launch:** the app isn't signed with a paid Apple or Microsoft certificate, so your computer may warn you once.
 
-- **macOS** says it "cannot verify the developer": open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or Control-click the app, choose **Open**, then **Open** again. The Homebrew cask clears the quarantine for you.
+- **macOS** blocks the downloaded installer: open it once and close the warning, then open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** and confirm. This is needed once. Installing with Homebrew skips it.
 - **Windows** shows "Windows protected your PC": click **More info → Run anyway**.
 
 ## the terminal version

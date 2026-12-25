@@ -134,8 +134,12 @@ jobs:
           pid=$!
           sleep 20
           if ! kill -0 "$pid" 2>/dev/null; then echo "App exited during launch:"; cat launch.log; exit 1; fi
-          kill "$pid"
           echo "Launched and stayed running for 20s"
+          # The same request as Cmd+Q, the menu's Quit and the Dock's.
+          osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSRunningApplication.runningApplicationWithProcessIdentifier($pid).terminate"
+          for _ in {1..20}; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+          if kill -0 "$pid" 2>/dev/null; then echo "App did not quit when asked to:"; cat launch.log; kill -9 "$pid"; exit 1; fi
+          echo "Quit when asked to"
 
       - name: Unzip the Windows build and launch the app
         if: matrix.kind == 'windows'

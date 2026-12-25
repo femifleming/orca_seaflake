@@ -114,3 +114,5 @@ Every request typed while this was being designed and built with Claude Code, in
 > release
 
 > and commit and push for all playforms.
+
+> there is an issue with orca seaflake on this computer. when i open it i cant quit it. command +q doesnt work and i cant quit from the menu. can you find out what the issue is and fix it, and test it and commit and push it to the repo. the last push failed, ignore that, that build tididnt work anyway. install the lastest eversion on my computer into the applications folder and remove the old version. make sure when peoel download this app they cna just open it and apple doesnt refuse to open it. test, commit, push when done.
