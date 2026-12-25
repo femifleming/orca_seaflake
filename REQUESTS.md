@@ -120,3 +120,7 @@ Every request typed while this was being designed and built with Claude Code, in
 > there is one more issue with orca seaflake, reference the original orca to fix the code : https://github.com/hundredrabbits/Orca . the issue is that when i plade D above a lowercase c, ehich is a clock that only advances when its banged with the d, it doesnt advance. in the original orca it does. read the readme and tutorial for orca to udnerstand how it works and read how its coded, then fix this issue as well. make sure not to break anything else when you do this. understand the architecture of the code first and be careful. split this task to fix the issue efficiently.
 
 > if you see any other similar issues, fix them as well and report back to me what youve found and fixed, then run tests, then build, test, commit and push
+
+> when its done install the latest version here
+
+> it does not work correctly. change the default behaviour for D when places back to what it was. c only increments when there is a * above it. right now it seems to be incremeting at the frame rate and just showing me the number change at the *. deeply understand orca first, then how its coded, and then fix this issue.

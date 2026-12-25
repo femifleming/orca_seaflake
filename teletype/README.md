@@ -262,8 +262,8 @@ dfu-programmer at32uc3b0512 start
 |---|---|---|---|---|
 | `A` | add | left, right | below | left + right (base-36 glyph arithmetic) |
 | `B` | subtract | left, right | below | \|right - left\| |
-| `C` | clock | left rate (min 1), right modulo (default 8) | below | frame / rate mod modulo |
-| `D` | delay | left rate, right modulo (default 1) | bang below | bangs every rate x modulo frames; modulo 1 is every frame |
+| `C` | clock | left rate (min 1), right modulo (default 8) | below | frame / rate mod modulo; lowercase c: +1 on each bang, rate ignored |
+| `D` | delay | left rate, right modulo (default 8) | bang below | bangs every rate x modulo frames; modulo 1 is every frame |
 | `E` | east | - | - | moves east one cell a frame; bangs when blocked |
 | `N` | north | - | - | moves north one cell a frame; bangs when blocked |
 | `S` | south | - | - | moves south one cell a frame; bangs when blocked |

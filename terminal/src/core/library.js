@@ -52,17 +52,20 @@ library.c = function OperatorC (orca, x, y, passive) {
   Operator.call(this, orca, x, y, 'c', passive)
 
   this.name = 'clock'
-  this.info = 'Outputs modulo of frame'
+  this.info = 'Outputs modulo of frame, or counts bangs'
 
   this.ports.rate = { x: -1, y: 0, clamp: { min: 1 } }
   this.ports.mod = { x: 1, y: 0, default: '8' }
-  this.ports.output = { x: 0, y: 1, sensitive: true, output: true }
+  this.ports.output = { x: 0, y: 1, sensitive: true, reader: true, output: true }
 
   this.operation = function (force = false) {
     const rate = this.listen(this.ports.rate, true)
     const mod = this.listen(this.ports.mod, true)
-    const val = Math.floor(orca.f / rate) % mod
-    return orca.keyOf(val)
+    if (passive) { return orca.keyOf(Math.floor(orca.f / rate) % mod) }
+    // Lowercase: each bang is one step on from the number below.
+    if (mod === 0) { return '.' }
+    const last = this.listen(this.ports.output)
+    return last === '.' || last === '*' ? '0' : orca.keyOf((this.listen(this.ports.output, true) + 1) % mod)
   }
 }
 
@@ -73,7 +76,7 @@ library.d = function OperatorD (orca, x, y, passive) {
   this.info = 'Bangs on modulo of frame'
 
   this.ports.rate = { x: -1, y: 0, clamp: { min: 1 } }
-  this.ports.mod = { x: 1, y: 0, default: '1' }
+  this.ports.mod = { x: 1, y: 0, default: '8' }
   this.ports.output = { x: 0, y: 1, bang: true, output: true }
 
   this.operation = function (force = false) {

@@ -1,9 +1,9 @@
 # Changelog
 
 ## 2026-12-25
-- `D` without a modulo bangs every frame (it was every 8), as in the original Orca: a lone `c` or `u` below a lone `D` advances now instead of staying put. Write `D8` for the old timing.
+- A lowercase `c` counts its bangs: each one moves the number below on by one, and it stays put in between. It used to show the frame clock at the moment of the bang, so below a lone `D` it never moved. Its rate has no effect; an uppercase `C` still follows the frame clock.
 - `R` includes its maximum (`2R5` gives 2 to 5), accepts its ends in either order, and `R0` is always 0.
-- Matches the desktop and terminal versions 0.11.3. Checked against them with `tests/seaflake/compare.sh` and in the emulator, not on the module.
+- Matches the desktop and terminal versions 0.11.4. Checked against them with `tests/seaflake/compare.sh` and in the emulator, not on the module.
 
 ## 2026-11-26
 - Empty grid cells are drawn at the two faintest grey levels (1, operand cells 2) instead of 2 / 5: the grid stays readable with far less lit screen. This is the build on the module after the screen investigation (the experimental low-power / repair / locked / framed screen drivers did not stop a hardware-side glitch and are not in it).

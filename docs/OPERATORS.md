@@ -190,8 +190,8 @@ Uppercase forms evaluate every frame; lowercase forms evaluate on a bang.
 |---|---|---|
 | `A` | add | Left + right; result below |
 | `B` | subtract | Absolute difference of left and right; result below |
-| `C` | clock | Left = rate (minimum 1), right = modulus (default `8`); outputs frame/rate modulo modulus below |
-| `D` | delay | Left = rate (minimum 1), right = modulus (default `1`); bangs below every `rate × modulus` frames (`D8`: every 8), or on every frame when the modulus is 1, so a lone `D` bangs every frame |
+| `C` | clock | Left = rate (minimum 1), right = modulus (default `8`); outputs frame/rate modulo modulus below. Lowercase `c` counts bangs instead: each one moves the number below on by one, and it stays put in between; the rate has no effect |
+| `D` | delay | Left = rate (minimum 1), right = modulus (default `8`); bangs below every `rate × modulus` frames, so a lone `D` bangs every 8 frames. A modulus of 1 bangs every frame |
 | `E` | east | Moves one cell east; bangs if blocked |
 | `F` | if | Bangs below when left and right glyphs match |
 | `G` | generator | Left 3 = x offset, left 2 = y offset, left 1 = length; copies the following operands to the target row |

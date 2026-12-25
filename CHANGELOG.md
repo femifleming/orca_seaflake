@@ -2,12 +2,12 @@
 
 Orca Seaflake's releases. For everything Seaflake adds to Orca, see [What Seaflake adds to Orca](docs/WHATS_NEW.md).
 
-## 0.11.3
+## 0.11.4
 
-Desktop app and terminal version. Three operators now follow the original Orca again.
+Desktop app and terminal version. (0.11.3 was tagged but never published: it fixed the clock below a `D` in the wrong way.)
 
-- **A `c` below a `D` counts.** A lone `D` banged every 8 frames, and a lone `c` counts to 8, so the clock was always read at the same moment and stayed at 0. A lone `D` now bangs every frame, as in the original Orca, and the `c` below it goes 0 to 7. A lone `u` below a `D` had the same problem.
-- **`D` without a modulus bangs every frame**, whatever its rate. **If a patch relies on a lone `D` banging every 8 frames, write `D8`.**
+- **A lowercase `c` counts its bangs.** Each `*` next to it moves the number below on by one, from 0 up to its modulus (8 if you leave it empty) and round again, and the number stays put in between. It used to show whatever the frame clock said at that moment, which below a lone `D` was always 0. It carries on from the number already below it, so you can type the count you want it to go on from. The rate on its left has no effect now; to slow it down, slow the bangs.
+- An uppercase `C` still follows the frame clock, and a lone `D` still bangs every 8 frames.
 - **`R` reaches its maximum.** `2R5` gives 2, 3, 4 or 5; it used to stop at 4. The two ends can be in either order, so `5R2` works too, and `R0` is always 0.
 - The manual's first example (`D8` and `:04C`) had the `:` directly under the `D`, where the bang overwrites it. It now leaves the row between them empty.
 - The Teletype firmware that ships with the apps is rebuilt with the same changes. It is checked in the emulator, not on the module.

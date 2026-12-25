@@ -128,13 +128,13 @@ D4          wrong:  the * lands ON the &gt; and erases it, nothing is sent
 <p>All four are drawn as <b>sparse line art</b>: outlines and dotted lines only, no filled areas, never more than 32 lit pixels in a row (drawn in full shades, an earlier dream glitched the module's screen), and the firmware sends the screen controller its whole setup again before every frame. Each drifts and changes from pass to pass, so nothing stays lit in one place. It keeps dreaming until you come back: any key, the knob or the front button wakes it and the grid is redrawn, and the grid keeps playing the whole time. <kbd>alt</kbd>+<kbd>d</kbd> starts one at once (press it again after waking for another).</p>
 
 <h2 id="orca">3. Orca operators</h2>
-<p>All the classic operators work exactly as in Orca Seaflake, including its defaults: a lone <code>D</code> bangs every frame, a lone <code>C</code> counts 0–7, a lone <code>I</code> counts up by 1, and a lone <code>U</code> plays 1 of 8. Uppercase operators run every frame. Lowercase ones run only when a <code>*</code> touches them. Values are base 36: <code>0</code>–<code>9</code>, then <code>a</code>–<code>z</code> = 10–35.</p>
+<p>All the classic operators work exactly as in Orca Seaflake, including its defaults: a lone <code>D</code> bangs every 8 frames, a lone <code>C</code> counts 0–7, a lone <code>I</code> counts up by 1, and a lone <code>U</code> plays 1 of 8. Uppercase operators run every frame. Lowercase ones run only when a <code>*</code> touches them. Values are base 36: <code>0</code>–<code>9</code>, then <code>a</code>–<code>z</code> = 10–35.</p>
 <p class="note">This is checked by a test that runs the same patches through the original Seaflake JavaScript engine and through this C port, frame by frame. All patches give identical grids for 600 frames, including your own <code>orcaDronePulse1</code>, <code>orcaforMWM23rd</code> and the other example patches. The note letters give the same MIDI note numbers for every letter and octave (468 combinations).</p>
 <table>
 <tr><th>Op</th><th>Name</th><th>Inputs → output</th></tr>
 <tr><td><code>A</code></td><td>add</td><td>left + right, below</td></tr>
 <tr><td><code>B</code></td><td>subtract</td><td>|right − left|, below</td></tr>
-<tr><td><code>C</code></td><td>clock</td><td>left rate (min 1), right modulo (default 8); frame / rate mod modulo, below</td></tr>
+<tr><td><code>C</code></td><td>clock</td><td>left rate (min 1), right modulo (default 8); frame / rate mod modulo, below; lowercase <code>c</code>: +1 on each bang, rate ignored</td></tr>
 <tr><td><code>D</code></td><td>delay</td><td>left rate, right modulo (default 8); bangs below every rate × modulo frames</td></tr>
 <tr><td><code>E N S W</code></td><td>move</td><td>move east / north / south / west one cell a frame; bang when blocked</td></tr>
 <tr><td><code>F</code></td><td>if</td><td>bangs below when left and right are the same glyph</td></tr>

@@ -3,8 +3,9 @@
 // The original Orca operators must behave exactly like classic Hundred Rabbits
 // Orca (the released desktop app), including its defaults for empty inputs:
 // C counts to 8, I steps by 1 up to 36, U plays 1 of 8 and Z moves by 1.
-// Two operators follow the current Orca source instead: a lone D bangs every
-// frame (at 8, a banged c below it was always read at the same count and never
+// D bangs every 8 frames.
+// Two operators differ on purpose: a lowercase c counts its bangs (reading the
+// frame clock, a c below a D was always read at the same count and never
 // moved), and R can also pick its maximum.
 
 const test = require('node:test')
@@ -47,31 +48,53 @@ function run (rows, frames = 1) {
 }
 const below = (r, frame = 0) => r.grids[frame][2][2]
 
-test('D on its own bangs every frame', () => {
-  const r = run(['.....', '..D..', '.....'], 4)
-  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
-  assert.deepStrictEqual(bangs, [0, 1, 2, 3])
+const bangs = r => r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
+const counts = (rows, frames) => run(rows, frames).grids.map(g => g[3][2]).join('')
+
+test('D on its own bangs every 8 frames', () => {
+  assert.deepStrictEqual(bangs(run(['.....', '..D..', '.....'], 17)), [0, 8, 16])
+})
+test('D with only a rate of 2 bangs every 16 frames', () => {
+  assert.deepStrictEqual(bangs(run(['.....', '.2D..', '.....'], 17)), [0, 16])
 })
 test('D with a modulus of 1 bangs every frame, whatever its rate', () => {
-  const r = run(['.....', '.2D..', '.....'], 4)
-  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
-  assert.deepStrictEqual(bangs, [0, 1, 2, 3])
+  assert.deepStrictEqual(bangs(run(['.....', '.2D1.', '.....'], 4)), [0, 1, 2, 3])
 })
 test('D with a modulus of 8 bangs every 8 frames', () => {
-  const r = run(['.....', '..D8.', '.....'], 17)
-  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
-  assert.deepStrictEqual(bangs, [0, 8, 16])
+  assert.deepStrictEqual(bangs(run(['.....', '..D8.', '.....'], 17)), [0, 8, 16])
 })
-test('a lowercase c banged by a lone D advances', () => {
-  const r = run(['..D..', '.....', '..c..', '.....'], 10)
-  assert.deepStrictEqual(r.grids.map(g => g[3][2]), ['0', '1', '2', '3', '4', '5', '6', '7', '0', '1'])
+// Each digit is held for the 8 frames until the next bang.
+const held = digits => digits.replace(/./g, d => d.repeat(8))
+
+test('a lowercase c below a lone D counts one up on each bang and holds in between', () => {
+  assert.strictEqual(counts(['..D..', '.....', '..c..', '.....'], 80), held('0123456701'))
 })
-test('a lowercase c8 banged by a lone D advances', () => {
-  const r = run(['..D..', '.....', '..c8.', '.....'], 10)
-  assert.deepStrictEqual(r.grids.map(g => g[3][2]), ['0', '1', '2', '3', '4', '5', '6', '7', '0', '1'])
+test('a lowercase c8 below a lone D counts one up on each bang', () => {
+  assert.strictEqual(counts(['..D..', '.....', '..c8.', '.....'], 80), held('0123456701'))
 })
-test('a lowercase u banged by a lone D plays its rhythm', () => {
-  const r = run(['..D..', '.....', '.3u8.', '.....'], 8)
+test('a lowercase c wraps at its modulus', () => {
+  assert.strictEqual(counts(['..D..', '.....', '..c4.', '.....'], 48), held('012301'))
+})
+test('a lowercase c with a modulus of 0 outputs nothing', () => {
+  assert.strictEqual(counts(['..D..', '.....', '..c0.', '.....'], 16), held('..'))
+})
+test('a lowercase c takes one step per bang whatever its rate', () => {
+  assert.strictEqual(counts(['..D..', '.....', '.2c8.', '.....'], 32), held('0123'))
+})
+test('a lowercase c banged on every frame counts on every frame', () => {
+  assert.strictEqual(counts(['..D1.', '.....', '..c..', '.....'], 10), '0123456701')
+})
+test('a lowercase c without a bang keeps its number', () => {
+  assert.strictEqual(counts(['.....', '.....', '..c..', '..5..'], 20), '5'.repeat(20))
+})
+test('a lowercase c counts on from the number below it', () => {
+  assert.strictEqual(counts(['..D..', '.....', '..c..', '..5..'], 24), held('670'))
+})
+test('an uppercase C with a rate still follows the frame clock', () => {
+  assert.strictEqual(counts(['.....', '.....', '.2C4.', '.....'], 10), '0011223300')
+})
+test('a lowercase u banged on every frame plays its rhythm', () => {
+  const r = run(['..D1.', '.....', '.3u8.', '.....'], 8)
   const upper = run(['.....', '.....', '.3U8.', '.....'], 8)
   assert.deepStrictEqual(r.grids.map(g => g[3][2]), upper.grids.map(g => g[3][2]))
   assert.strictEqual(r.grids.filter(g => g[3][2] === '*').length, 3)

@@ -464,11 +464,19 @@ static void run_op(char g, int x, int y, bool force) {
             L(x - 1, y);
             L(x + 1, y);
             L(x, y + 1);
-            if (mod) out_s(x, y, K((sf.f / rate) % mod));
+            if (g == 'C') {
+                if (mod) out_s(x, y, K((sf.f / rate) % mod));
+            } else {
+                // lowercase: each bang is one step on from the number below
+                char last = G(x, y + 1);
+                if (!mod) W(x, y + 1, '.');
+                else if (last == '.' || last == '*') out_s(x, y, '0');
+                else out_s(x, y, K((LV(x, y + 1, 0, 0, 36) + 1) % mod));
+            }
             break;
         }
         case 'd': {
-            int rate = LV(x - 1, y, 0, 1, 36), mod = LV(x + 1, y, '1', 0, 36);
+            int rate = LV(x - 1, y, 0, 1, 36), mod = LV(x + 1, y, '8', 0, 36);
             L(x - 1, y);
             L(x + 1, y);
             bang_out(x, y, (mod && sf.f % (mod * rate) == 0) || mod == 1);
