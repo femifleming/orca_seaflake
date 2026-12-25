@@ -96,9 +96,9 @@ test('a muted MIDI note is silent until unmuted', () => {
   assert.ok(e.sent.length > 0, 'notes play again once unmuted')
 })
 
-test('a D above toggles it every 8 frames', () => {
+test('a D8 above toggles it every 8 frames', () => {
   const e = engine([
-    '.....D......',
+    '.....D8.....',
     '............',
     '...21|......',
     '......abc...'

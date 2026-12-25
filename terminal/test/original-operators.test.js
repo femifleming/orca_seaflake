@@ -2,8 +2,10 @@
 
 // The original Orca operators must behave exactly like classic Hundred Rabbits
 // Orca (the released desktop app), including its defaults for empty inputs:
-// C and D count to 8, I steps by 1 up to 36, U plays 1 of 8, Z moves by 1 and
-// R picks below 36. Expected outputs below were recorded from that engine.
+// C counts to 8, I steps by 1 up to 36, U plays 1 of 8 and Z moves by 1.
+// Two operators follow the current Orca source instead: a lone D bangs every
+// frame (at 8, a banged c below it was always read at the same count and never
+// moved), and R can also pick its maximum.
 
 const test = require('node:test')
 const assert = require('node:assert')
@@ -45,15 +47,34 @@ function run (rows, frames = 1) {
 }
 const below = (r, frame = 0) => r.grids[frame][2][2]
 
-test('D on its own bangs every 8 frames', () => {
-  const r = run(['.....', '..D..', '.....'], 17)
+test('D on its own bangs every frame', () => {
+  const r = run(['.....', '..D..', '.....'], 4)
+  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
+  assert.deepStrictEqual(bangs, [0, 1, 2, 3])
+})
+test('D with a modulus of 1 bangs every frame, whatever its rate', () => {
+  const r = run(['.....', '.2D..', '.....'], 4)
+  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
+  assert.deepStrictEqual(bangs, [0, 1, 2, 3])
+})
+test('D with a modulus of 8 bangs every 8 frames', () => {
+  const r = run(['.....', '..D8.', '.....'], 17)
   const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
   assert.deepStrictEqual(bangs, [0, 8, 16])
 })
-test('D with a rate of 2 bangs every 16 frames', () => {
-  const r = run(['.....', '.2D..', '.....'], 17)
-  const bangs = r.grids.map((g, f) => g[2][2] === '*' ? f : -1).filter(f => f >= 0)
-  assert.deepStrictEqual(bangs, [0, 16])
+test('a lowercase c banged by a lone D advances', () => {
+  const r = run(['..D..', '.....', '..c..', '.....'], 10)
+  assert.deepStrictEqual(r.grids.map(g => g[3][2]), ['0', '1', '2', '3', '4', '5', '6', '7', '0', '1'])
+})
+test('a lowercase c8 banged by a lone D advances', () => {
+  const r = run(['..D..', '.....', '..c8.', '.....'], 10)
+  assert.deepStrictEqual(r.grids.map(g => g[3][2]), ['0', '1', '2', '3', '4', '5', '6', '7', '0', '1'])
+})
+test('a lowercase u banged by a lone D plays its rhythm', () => {
+  const r = run(['..D..', '.....', '.3u8.', '.....'], 8)
+  const upper = run(['.....', '.....', '.3U8.', '.....'], 8)
+  assert.deepStrictEqual(r.grids.map(g => g[3][2]), upper.grids.map(g => g[3][2]))
+  assert.strictEqual(r.grids.filter(g => g[3][2] === '*').length, 3)
 })
 test('C with an empty modulus counts 0 to 7', () => {
   const r = run(['.....', '..C..', '.....'], 9)
@@ -90,6 +111,23 @@ test('R with an empty max picks from min up to 35', () => {
     seen.add(v)
   }
   assert.ok(seen.size > 20)
+})
+function picks (row, n = 600) {
+  const seen = new Set()
+  for (let i = 0; i < n; i++) seen.add(below(run(['.....', row, '.....'])))
+  return [...seen].sort().join('')
+}
+test('R picks its minimum, its maximum and everything between', () => {
+  assert.strictEqual(picks('.2R5.'), '2345')
+})
+test('R works with its ends the other way round', () => {
+  assert.strictEqual(picks('.5R2.'), '2345')
+})
+test('R with an empty min starts at 0', () => {
+  assert.strictEqual(picks('..R4.'), '01234')
+})
+test('R with a max of 0 outputs 0', () => {
+  assert.strictEqual(picks('..R0.', 50), '0')
 })
 test(': with an empty octave is silent', () => {
   assert.deepStrictEqual(run(['D........', '.........', ':0.C.....', '.........']).sent, [])

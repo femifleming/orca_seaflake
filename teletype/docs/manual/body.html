@@ -128,7 +128,7 @@ D4          wrong:  the * lands ON the &gt; and erases it, nothing is sent
 <p>All four are drawn as <b>sparse line art</b>: outlines and dotted lines only, no filled areas, never more than 32 lit pixels in a row (drawn in full shades, an earlier dream glitched the module's screen), and the firmware sends the screen controller its whole setup again before every frame. Each drifts and changes from pass to pass, so nothing stays lit in one place. It keeps dreaming until you come back: any key, the knob or the front button wakes it and the grid is redrawn, and the grid keeps playing the whole time. <kbd>alt</kbd>+<kbd>d</kbd> starts one at once (press it again after waking for another).</p>
 
 <h2 id="orca">3. Orca operators</h2>
-<p>All the classic operators work exactly as in Orca Seaflake, including its defaults: a lone <code>D</code> bangs every 8 frames, a lone <code>C</code> counts 0–7, a lone <code>I</code> counts up by 1, and a lone <code>U</code> plays 1 of 8. Uppercase operators run every frame. Lowercase ones run only when a <code>*</code> touches them. Values are base 36: <code>0</code>–<code>9</code>, then <code>a</code>–<code>z</code> = 10–35.</p>
+<p>All the classic operators work exactly as in Orca Seaflake, including its defaults: a lone <code>D</code> bangs every frame, a lone <code>C</code> counts 0–7, a lone <code>I</code> counts up by 1, and a lone <code>U</code> plays 1 of 8. Uppercase operators run every frame. Lowercase ones run only when a <code>*</code> touches them. Values are base 36: <code>0</code>–<code>9</code>, then <code>a</code>–<code>z</code> = 10–35.</p>
 <p class="note">This is checked by a test that runs the same patches through the original Seaflake JavaScript engine and through this C port, frame by frame. All patches give identical grids for 600 frames, including your own <code>orcaDronePulse1</code>, <code>orcaforMWM23rd</code> and the other example patches. The note letters give the same MIDI note numbers for every letter and octave (468 combinations).</p>
 <table>
 <tr><th>Op</th><th>Name</th><th>Inputs → output</th></tr>
@@ -148,7 +148,7 @@ D4          wrong:  the * lands ON the &gt; and erases it, nothing is sent
 <tr><td><code>O</code></td><td>read</td><td>left 2 = x, left 1 = y; the cell at that offset, below</td></tr>
 <tr><td><code>P</code></td><td>push</td><td>left 2 = key, left 1 = length, right = value; writes into a row below</td></tr>
 <tr><td><code>Q</code></td><td>query</td><td>left 3 = x, left 2 = y, left 1 = length; copies cells to below</td></tr>
-<tr><td><code>R</code></td><td>random</td><td>left min, right max (default 36); random value below</td></tr>
+<tr><td><code>R</code></td><td>random</td><td>left min, right max (default <code>z</code>, included); random value below</td></tr>
 <tr><td><code>T</code></td><td>track</td><td>left 2 = key, left 1 = length; picks one of the cells on its right</td></tr>
 <tr><td><code>U</code></td><td>uclid</td><td>left steps (default 1), right length (default 8); Euclidean bangs below</td></tr>
 <tr><td><code>V</code></td><td>variable</td><td>left = name to write, right = value (or the name to read); output below when reading</td></tr>

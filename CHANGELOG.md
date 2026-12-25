@@ -2,6 +2,16 @@
 
 Orca Seaflake's releases. For everything Seaflake adds to Orca, see [What Seaflake adds to Orca](docs/WHATS_NEW.md).
 
+## 0.11.3
+
+Desktop app and terminal version. Three operators now follow the original Orca again.
+
+- **A `c` below a `D` counts.** A lone `D` banged every 8 frames, and a lone `c` counts to 8, so the clock was always read at the same moment and stayed at 0. A lone `D` now bangs every frame, as in the original Orca, and the `c` below it goes 0 to 7. A lone `u` below a `D` had the same problem.
+- **`D` without a modulus bangs every frame**, whatever its rate. **If a patch relies on a lone `D` banging every 8 frames, write `D8`.**
+- **`R` reaches its maximum.** `2R5` gives 2, 3, 4 or 5; it used to stop at 4. The two ends can be in either order, so `5R2` works too, and `R0` is always 0.
+- The manual's first example (`D8` and `:04C`) had the `:` directly under the `D`, where the bang overwrites it. It now leaves the row between them empty.
+- The Teletype firmware's source has the same changes.
+
 ## 0.11.2
 
 Desktop app only; the terminal version is unchanged.

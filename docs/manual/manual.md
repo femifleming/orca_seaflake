@@ -119,7 +119,7 @@ Or skip MIDI: Pilot Sealflake is a synth that listens to Orca's `;` operator dir
 
 Then choose the output. In the **desktop app**, press `Cmd+.` (`Ctrl+.` on Windows and Linux) until your device shows at the bottom right of the window; **MIDI → Refresh Devices** (`Cmd/Ctrl+Shift+M`) rescans MIDI hardware. In the **terminal version**, press `Ctrl+K`, type `midi: -1` and press Enter to list outputs, then use `midi: 2` to pick output 2.
 
-The simplest test: type `D8` anywhere, then `:04C` on the row below with the `:` right under the `D`, and press `Space`. `D8` bangs every eighth frame; `:04C` plays a C on octave 4 through MIDI channel 1 (channels count from `0`). The frame counter in the footer runs, and your synth should sound.
+The simplest test: type `D8` anywhere, then `:04C` two rows further down with the `:` in the same column as the `D`, and press `Space`. Leave the row between them empty: that is where `D` writes its bang, over anything already there. `D8` bangs every eighth frame; `:04C` plays a C on octave 4 through MIDI channel 1 (channels count from `0`). The frame counter in the footer runs, and your synth should sound.
 
 # 4. the grid
 

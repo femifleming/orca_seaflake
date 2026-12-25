@@ -72,13 +72,13 @@ The operands must be adjacent cells to the right of `~`; spaces above are only f
 The block starts one row below `|` and one column to its right. Each bang toggles it. Muting writes `#` in the column under `|` and in the column just past the block on every row, so Orca's `#` comments freeze everything in between: operators there stop running and MIDI notes there stop playing. The next bang removes those `#`s and the block runs again on that same frame. The two hash columns are highlighted so you can see the block's edges. Keep them empty: muting writes over whatever is there.
 
 ```
-.D..........     D bangs | every 8 frames
+.D8.........     D bangs | every 8 frames
 ............
 62|.........     | mutes a block 6 wide, 2 tall
 ...D2.......
 ...*:03C....
 
-.D..........     after the bang: muted
+.D8.........     after the bang: muted
 ............
 62|.........
 ..#D2....#..
@@ -191,7 +191,7 @@ Uppercase forms evaluate every frame; lowercase forms evaluate on a bang.
 | `A` | add | Left + right; result below |
 | `B` | subtract | Absolute difference of left and right; result below |
 | `C` | clock | Left = rate (minimum 1), right = modulus (default `8`); outputs frame/rate modulo modulus below |
-| `D` | delay | Left = rate (minimum 1), right = modulus (default `8`); bangs below every `rate × modulus` frames, so a lone `D` bangs every 8 frames |
+| `D` | delay | Left = rate (minimum 1), right = modulus (default `1`); bangs below every `rate × modulus` frames (`D8`: every 8), or on every frame when the modulus is 1, so a lone `D` bangs every frame |
 | `E` | east | Moves one cell east; bangs if blocked |
 | `F` | if | Bangs below when left and right glyphs match |
 | `G` | generator | Left 3 = x offset, left 2 = y offset, left 1 = length; copies the following operands to the target row |
@@ -205,7 +205,7 @@ Uppercase forms evaluate every frame; lowercase forms evaluate on a bang.
 | `O` | read | Left 2 = x offset, left 1 = y offset; outputs the referenced grid glyph below |
 | `P` | push | Left 2 = key, left 1 = list length, right = value; writes the value below at horizontal slot `key modulo length` |
 | `Q` | query | Left 3 = x offset, left 2 = y offset, left 1 = count; reads that many grid cells and writes results below |
-| `R` | random | Left = minimum, right = maximum (default 36); outputs a random value from minimum up to, not including, maximum below |
+| `R` | random | Left = minimum, right = maximum (default `z`); outputs a random value from minimum to maximum below, both included |
 | `S` | south | Moves one cell south; bangs if blocked |
 | `T` | track | Left 2 = index key, left 1 = list length; selects the eastward operand at `key modulo length` and outputs it below |
 | `U` | uclid | Left = step count (default `1`), right = cycle length (default `8`); bangs below on a Euclidean rhythm |

@@ -4,7 +4,7 @@
 cd "$(dirname "$0")"
 # the Orca Seaflake repository: this folder's parent when it is the teletype/
 # folder of orca_seaflake, else SEAFLAKE_REPO or ~/orcastuffnew/orca-seaflake
-UP="$(cd "$(dirname "$0")/../../.." && pwd)"
+UP="$(cd ../../.. && pwd)"
 if [ -d "$UP/terminal/src/core" ]; then DEF="$UP"; else DEF="$HOME/orcastuffnew/orca-seaflake"; fi
 REPO=${SEAFLAKE_REPO:-$DEF}
 FRAMES=${1:-300}

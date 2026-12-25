@@ -263,7 +263,7 @@ dfu-programmer at32uc3b0512 start
 | `A` | add | left, right | below | left + right (base-36 glyph arithmetic) |
 | `B` | subtract | left, right | below | \|right - left\| |
 | `C` | clock | left rate (min 1), right modulo (default 8) | below | frame / rate mod modulo |
-| `D` | delay | left rate, right modulo (default 8) | bang below | bangs every rate x modulo frames |
+| `D` | delay | left rate, right modulo (default 1) | bang below | bangs every rate x modulo frames; modulo 1 is every frame |
 | `E` | east | - | - | moves east one cell a frame; bangs when blocked |
 | `N` | north | - | - | moves north one cell a frame; bangs when blocked |
 | `S` | south | - | - | moves south one cell a frame; bangs when blocked |
@@ -280,7 +280,7 @@ dfu-programmer at32uc3b0512 start
 | `O` | read | left 2 = x, left 1 = y | below | the cell at that offset |
 | `P` | push | left 2 = key, left 1 = length, right = value | row below | writes the value into one cell of a row below, keyed |
 | `Q` | query | left 3 = x, left 2 = y, left 1 = length | cells below | copies that many cells from the offset to below |
-| `R` | random | left min, right max (default 36) | below | a random value in the range |
+| `R` | random | left min, right max (default z, included) | below | a random value in the range |
 | `T` | track | left 2 = key, left 1 = length; cells on the right | below | picks one of the cells on its right (the picked cell is lit) |
 | `U` | uclid | left steps (default 1), right length (default 8) | bang below | Euclidean rhythm bangs |
 | `V` | variable | left = name to write, right = value (or name to read) | below when reading | writes or reads a variable |

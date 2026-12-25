@@ -73,7 +73,7 @@ library.d = function OperatorD (orca, x, y, passive) {
   this.info = 'Bangs on modulo of frame'
 
   this.ports.rate = { x: -1, y: 0, clamp: { min: 1 } }
-  this.ports.mod = { x: 1, y: 0, default: '8' }
+  this.ports.mod = { x: 1, y: 0, default: '1' }
   this.ports.output = { x: 0, y: 1, bang: true, output: true }
 
   this.operation = function (force = false) {
@@ -449,13 +449,14 @@ library.r = function OperatorR (orca, x, y, passive) {
   this.info = 'Outputs random value'
 
   this.ports.min = { x: -1, y: 0 }
-  this.ports.max = { x: 1, y: 0 }
+  this.ports.max = { x: 1, y: 0, default: 'z' }
   this.ports.output = { x: 0, y: 1, sensitive: true, output: true }
 
   this.operation = function (force = false) {
     const min = this.listen(this.ports.min, true)
     const max = this.listen(this.ports.max, true)
-    const val = parseInt((Math.random() * ((max > 0 ? max : 36) - min)) + min)
+    const low = Math.min(min, max)
+    const val = parseInt(Math.random() * (Math.max(min, max) - low + 1)) + low
     return orca.keyOf(val)
   }
 }

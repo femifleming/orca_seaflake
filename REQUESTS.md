@@ -116,3 +116,7 @@ Every request typed while this was being designed and built with Claude Code, in
 > and commit and push for all playforms.
 
 > there is an issue with orca seaflake on this computer. when i open it i cant quit it. command +q doesnt work and i cant quit from the menu. can you find out what the issue is and fix it, and test it and commit and push it to the repo. the last push failed, ignore that, that build tididnt work anyway. install the lastest eversion on my computer into the applications folder and remove the old version. make sure when peoel download this app they cna just open it and apple doesnt refuse to open it. test, commit, push when done.
+
+> there is one more issue with orca seaflake, reference the original orca to fix the code : https://github.com/hundredrabbits/Orca . the issue is that when i plade D above a lowercase c, ehich is a clock that only advances when its banged with the d, it doesnt advance. in the original orca it does. read the readme and tutorial for orca to udnerstand how it works and read how its coded, then fix this issue as well. make sure not to break anything else when you do this. understand the architecture of the code first and be careful. split this task to fix the issue efficiently.
+
+> if you see any other similar issues, fix them as well and report back to me what youve found and fixed, then run tests, then build, test, commit and push

@@ -13,18 +13,18 @@ Orca Seaflake is built on [Orca](https://github.com/hundredrabbits/Orca) by Hund
 
 ### The original operators are unchanged
 
-The original operators (`A`–`Z` and `* # : % ! ? = ; $`) behave exactly as in the released Orca app, including its defaults for empty inputs:
+The original operators (`A`–`Z` and `* # : % ! ? = ; $`) behave as in Orca, including the released app's defaults for empty inputs:
 
 | You place | Orca and Seaflake do |
 | --- | --- |
-| `D` on its own | Bangs every 8 frames |
+| `D` on its own | Bangs every frame (`D8`: every 8 frames) |
 | `C` on its own | Counts 0 to 7 |
 | `I` on its own | Counts up by 1, wrapping after `z` |
 | `U` on its own | Bangs 1 of every 8 frames |
 | `Z` with an empty rate | Moves by 1 toward the target |
-| `R` with an empty right side | Picks a value up to `z` |
+| `R` with an empty right side | Picks a value up to and including `z` |
 
-The latest Orca source code on GitHub has removed these defaults, so a lone `D` there does nothing. Seaflake keeps the behaviour of the Orca app people play with. A side-by-side test runs the released Orca engine and Seaflake's engine on hundreds of patches and checks every frame is identical.
+The latest Orca source code on GitHub differs from the released Orca app in places, and Seaflake takes the more playable of the two. A lone `D` bangs every frame, as in the latest source: at the released app's 8 frames, a lowercase `c` banged by it was always read at the same count and never moved. `R` can also pick its maximum, and takes its two ends in either order. `C`, `I`, `U` and `Z` keep the released app's defaults, which the latest source has removed or changed: there, a lone `C` outputs nothing.
 
 ### New operators
 

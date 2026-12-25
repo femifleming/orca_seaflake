@@ -468,7 +468,7 @@ static void run_op(char g, int x, int y, bool force) {
             break;
         }
         case 'd': {
-            int rate = LV(x - 1, y, 0, 1, 36), mod = LV(x + 1, y, '8', 0, 36);
+            int rate = LV(x - 1, y, 0, 1, 36), mod = LV(x + 1, y, '1', 0, 36);
             L(x - 1, y);
             L(x + 1, y);
             bang_out(x, y, (mod && sf.f % (mod * rate) == 0) || mod == 1);
@@ -580,15 +580,14 @@ static void run_op(char g, int x, int y, bool force) {
             break;
         }
         case 'r': {
-            int mn = LV(x - 1, y, 0, 0, 36), mx = LV(x + 1, y, 0, 0, 36);
-            // JS: parseInt(Math.random() * (max - min) + min)
-            int range = (mx > 0 ? mx : 36) - mn;
-            // the result is always positive, so parseInt is floor (>> on int64)
+            int mn = LV(x - 1, y, 0, 0, 36), mx = LV(x + 1, y, 'z', 0, 36);
+            // JS: parseInt(Math.random() * (high - low + 1)) + low, both ends included
+            int low = mn < mx ? mn : mx, range = (mn < mx ? mx - mn : mn - mx) + 1;
             int64_t scaled = ((int64_t)rnd() * range) >> 32;
             L(x - 1, y);
             L(x + 1, y);
             L(x, y + 1);
-            out_s(x, y, K(mn + (int)scaled));
+            out_s(x, y, K(low + (int)scaled));
             break;
         }
         case 't': {
