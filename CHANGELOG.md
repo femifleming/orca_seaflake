@@ -10,7 +10,7 @@ Desktop app and terminal version. Three operators now follow the original Orca a
 - **`D` without a modulus bangs every frame**, whatever its rate. **If a patch relies on a lone `D` banging every 8 frames, write `D8`.**
 - **`R` reaches its maximum.** `2R5` gives 2, 3, 4 or 5; it used to stop at 4. The two ends can be in either order, so `5R2` works too, and `R0` is always 0.
 - The manual's first example (`D8` and `:04C`) had the `:` directly under the `D`, where the bang overwrites it. It now leaves the row between them empty.
-- The Teletype firmware's source has the same changes.
+- The Teletype firmware that ships with the apps is rebuilt with the same changes. It is checked in the emulator, not on the module.
 
 ## 0.11.2
 
